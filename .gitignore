@@ -1,0 +1,7 @@
+/data/
+/.venv/
+__pycache__/
+.Rhistory
+.RData
+.Rproj.user/
+/final_project_files/
