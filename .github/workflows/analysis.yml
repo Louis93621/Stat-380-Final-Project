@@ -1,0 +1,60 @@
+name: Credit default study
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  study:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: '4.5.0'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check ingestion and report inputs
+        run: |
+          python -m pip install xlrd==2.0.2
+          python -m unittest discover -s tests -p 'test_*.py' -v
+      - name: Test models, intervals, diagnostics and audits on synthetic accounts
+        run: |
+          for file in tests/test-*.R; do
+            Rscript --vanilla "$file"
+          done
+      # The routine checks work without UCI availability.
+      - name: Refit and verify every aggregate against the source workbook
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          python analysis/prepare.py
+          Rscript --vanilla analysis/run.R data/UCI_Credit_Card.csv "$RUNNER_TEMP/results"
+          Rscript --vanilla tests/test-audit.R data/UCI_Credit_Card.csv
+          diff -ru results "$RUNNER_TEMP/results"
+      - name: Check the self-contained report for drift
+        run: |
+          python analysis/report.py --output "$RUNNER_TEMP/credit-study.html"
+          cmp docs/credit-study.html "$RUNNER_TEMP/credit-study.html"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check offline behavior, both languages and accessibility
+        run: |
+          npm install --prefix "$RUNNER_TEMP/check" --no-save --ignore-scripts --no-audit --no-fund playwright-core@1.56.1 axe-core@4.10.3
+          NODE_PATH="$RUNNER_TEMP/check/node_modules" CHROME_PATH="$(command -v google-chrome)" node scripts/check_report.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: credit-study
+          path: docs/credit-study.html
+          if-no-files-found: error

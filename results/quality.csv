@@ -1,0 +1,19 @@
+"cohort","field","check","count","n","share"
+"source","SEX","Outside codes 1-2",0,30000,0
+"source","AGE","Missing or invalid years",0,30000,0
+"source","EDUCATION","Outside codes 1-4",345,30000,0.0115
+"source","MARRIAGE","Outside codes 1-3",54,30000,0.0018
+"source","Repayment","Code -2 in any month",6561,30000,0.2187
+"source","Repayment","Code 0 in any month",21173,30000,0.705767
+"source","Repayment","Outside codes -2 to 9",0,30000,0
+"source","History","Rows sharing a raw profile",951,30000,0.0317
+"source","History","Rows beyond the first per raw profile",817,30000,0.027233
+"test","SEX","Outside codes 1-2",0,6000,0
+"test","AGE","Missing or invalid years",0,6000,0
+"test","EDUCATION","Outside codes 1-4",64,6000,0.010667
+"test","MARRIAGE","Outside codes 1-3",11,6000,0.001833
+"test","Repayment","Code -2 in any month",1292,6000,0.215333
+"test","Repayment","Code 0 in any month",4185,6000,0.6975
+"test","Repayment","Outside codes -2 to 9",0,6000,0
+"test","History","Rows sharing a raw profile",141,6000,0.0235
+"test","History","Rows beyond the first per raw profile",102,6000,0.017

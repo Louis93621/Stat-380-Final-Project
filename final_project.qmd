@@ -1,5 +1,5 @@
 ---
-title: "Credit Card Approval Prediction"
+title: "Predicting Next-Month Credit Card Default"
 author: Ya-Nuo Hsu, Ziyue Han, and Ruiyan Tang
 date: "May 5, 2025"
 output:
@@ -16,13 +16,13 @@ geometry: margin=1in
 
 Predicting credit card defaults is crucial for financial institutions aiming to effectively manage risk and maintain the health of their lending portfolios. According to Yeh and Lien (2009), defaults result not only in direct financial losses but also diminish lender confidence, ultimately increasing the bank’s cost of capital. In an era marked by rising consumer debt and economic instability, developing accurate early-warning systems to identify potential defaults is increasingly important. Such predictive systems can help banks proactively manage risk—by adjusting credit limits, offering financial counseling, or implementing targeted interventions—thus protecting both customers and institutional stability.
 
-This study leverages the widely-used "Default of Credit Card Clients" dataset from Yeh and Lien (2009), available from the UCI Machine Learning Repository. The dataset includes 30,000 observations of Taiwanese credit card holders. Each entry contains 24 predictive variables and a binary indicator of default status (Yes = 1, No = 0) for the subsequent month. Variables include demographic details (such as age, gender, education, and marital status), credit limits, six months of historical billing amounts, repayment statuses, and payment records. This rich combination of demographic and historical financial data provides a strong foundation for employing predictive modeling approaches.
+This study leverages the widely-used "Default of Credit Card Clients" dataset from Yeh and Lien (2009), available from the UCI Machine Learning Repository. The dataset includes 30,000 observations of Taiwanese credit card holders. Each entry contains an account ID, 23 predictors and a binary indicator of default status (Yes = 1, No = 0) for the subsequent month. Variables include demographic details (such as age, gender, education, and marital status), credit limits, six months of historical billing amounts, repayment statuses, and payment records. This rich combination of demographic and historical financial data provides a strong foundation for employing predictive modeling approaches.
 
-The project's goal is to develop and evaluate several predictive models to accurately estimate the likelihood of credit card default. Machine learning is particularly suited for this task due to its ability to handle complex, nonlinear relationships, learn from large volumes of historical data, and dynamically adapt to various predictors. We begin by thoroughly cleaning and exploring the dataset to identify meaningful patterns. A basic logistic regression model establishes a baseline for performance. Subsequently, we experiment with more advanced approaches, including regularized regression, decision trees, ensemble methods (Random Forest and XGBoost), support vector machines, and a neural network model. Each model is rigorously evaluated using cross-validation and performance testing on a separate hold-out dataset. Evaluation criteria include metrics such as accuracy, AUC, precision, and recall, ensuring a comprehensive assessment of predictive performance. By identifying the most effective model and understanding the key factors influencing default risk, this study provides valuable insights that banks can use to improve their credit risk management strategies in practice.
+The project's goal is to develop and evaluate several predictive models to accurately estimate the likelihood of credit card default. Machine learning is particularly suited for this task due to its ability to handle complex, nonlinear relationships, learn from large volumes of historical data, and dynamically adapt to various predictors. We begin by thoroughly cleaning and exploring the dataset to identify meaningful patterns. A basic logistic regression model establishes a baseline for performance. Subsequently, we experiment with more advanced approaches, including regularized regression, decision trees, ensemble methods (Random Forest and XGBoost), support vector machines, and a neural network model. Models share a holdout set. The training sample and use of cross-validation vary by model. Evaluation criteria include metrics such as accuracy, AUC, precision, and recall, ensuring a comprehensive assessment of predictive performance. By identifying the most effective model and understanding the key factors influencing default risk, this study provides valuable insights that banks can use to improve their credit risk management strategies in practice.
 
 ## 2 Data Description and Preprocessing
 
-The Default of Credit Card Clients dataset has 30,000 records. It includes 24 predictors and 1 response variable. The response shows if the client failed to pay their credit card bill the next month. The predictor variables fall into several groups:
+The Default of Credit Card Clients dataset has 30,000 records. It includes an identifier, 23 predictors and a binary response. The response shows if the client failed to pay their credit card bill the next month. The predictor variables fall into several groups:
 
 ```{r setup, include=FALSE}
 library(tibble)
@@ -46,7 +46,9 @@ library(ggcorrplot)
 library(patchwork)
 library(cowplot)
 
-raw_df <- read_csv("~/Desktop/Stat 380/UCI_Credit_Card.csv")
+data_path <- "data/UCI_Credit_Card.csv"
+if (!file.exists(data_path)) stop("Run python analysis/prepare.py from the repository root.")
+raw_df <- read_csv(data_path, show_col_types = FALSE)
 
 df <- raw_df %>%
   rename(default_raw = `default.payment.next.month`) %>%
@@ -124,16 +126,16 @@ knitr::kable(
 Table 2 provides a brief overview of the cleaned dataset:
 
 -   Demographics: 11,888 males (39.6%) and 18,112 females (60.4%); average age \~35.5 years (range 21–79). Most clients have a university or graduate-level education (\~82% combined), while \~17% have high school or lower.
--   About 45.5% are single and 54.5% married, with a small fraction in “others” category.
+-   After regrouping, 45.5% are married, 53.2% are single and 1.3% fall in the other category.
 -   Credit Limits: Mean credit limit is NT\$167,484 (median NT\$140,000), ranging from NT\$10,000 to NT\$1,000,000, indicating a wide variance in customer credit lines.
 -   Payment History: The repayment status variables (PAY_0 to PAY_6) show that most values are 0 or -1 (meaning timely payments or paid in full), but there are also many instances of 1, 2, ... up to 8. For the most recent month (PAY_0), the distribution has a large spike at 0/-1 and a long tail of positive delays; a small number of accounts even have status 8 or 9.
--   Bill and Payment Amounts: Bill amounts vary widely; for instance, the median bill in September 2005 (BILL_AMT1) is around NT\$22,000, but the maximum is over NT\$1,000,000. Payment amounts also vary, often being 0 for some months and ranging up to the tens or hundreds of thousands.
+-   Bill and Payment Amounts: Bill amounts vary widely; for instance, the median bill in September 2005 (BILL_AMT1) is around NT\$22,000, but the maximum is NT\$964,511. Payment amounts also vary, often being 0 for some months and ranging up to the tens or hundreds of thousands.
 
 Before starting the analysis, we looked for any unusual or missing values in the data. A few records had impossible values, so we changed them to "Others" or marked them as missing. We also scaled some continuous variables when needed for models that care about the size of numbers. In the end, we kept all 30,000 records and all features. The cleaned dataset was ready for analysis and modeling.
 
 ## 3 Exploratory Data Analysis
 
-We started by exploring the data to see how the variables are spread out and how they might relate to default. Here are some main facts about the customers. Out of 30,000 clients, 22.1% missed their payment the next month. This means the data is imbalanced, with fewer defaults. The average age is about 35.5 years, with ages ranging from 21 to 79. Around 60% of the customers are women, and 40% are men. Most people went to college or graduate school, while the rest finished high school or less. About 54.5% are married, and 45.5% are single. Only a small number belong to other marital groups. The average credit limit is 167,484 NTD, and the median is 140,000 NTD. Credit limits range from 10,000 to 1,000,000 NTD, showing that customers differ a lot in how much credit they have.
+We started by exploring the data to see how the variables are spread out and how they might relate to default. Here are some main facts about the customers. Out of 30,000 clients, 22.1% missed their payment the next month. This means the data is imbalanced, with fewer defaults. The average age is about 35.5 years, with ages ranging from 21 to 79. Around 60% of the customers are women, and 40% are men. Most people went to college or graduate school, while the rest finished high school or less. About 45.5% are married and 53.2% are single. Only a small number belong to other marital groups. The average credit limit is 167,484 NTD, and the median is 140,000 NTD. Credit limits range from 10,000 to 1,000,000 NTD, showing that customers differ a lot in how much credit they have.
 ```{r eda-tables, echo=FALSE, message=FALSE}
 # Table 3: Default rate by demographic factor
 eda_cat <- bind_rows(
@@ -372,7 +374,7 @@ The regression shows that demographics do affect credit limits, but the impact i
 
 The main goal of our project is to predict whether a customer will default next month (a yes/no outcome). For this kind of problem, logistic regression is a good starting point. It is often used in credit scoring because it models the chance of default using the input features. It also helps us understand how each variable affects default risk and gives us a baseline to compare more advanced models.
 
-We used all 24 predictors in the model. We split the data into a training set (80%, or 24,000 cases) and a test set (20%, or 6,000 cases). We trained the model using 10-fold cross-validation on the training data to reduce overfitting. This method also helped us check how well the model performs.
+We used all 23 predictors in the model. We split the data into a training set (80%, or 24,001 cases) and a test set (20%, or 5,999 cases). We trained the model using 10-fold cross-validation on the training data to reduce overfitting. This method also helped us check how well the model performs.
 
 Cross-validation Performance: In cross-validation, the logistic model got an average AUC of about 0.72, which shows it has moderate ability to tell defaulters from non-defaulters. When using a cutoff of 0.5, the model did well at identifying non-defaulters (about 97% correct), but it did poorly at catching defaulters—only 25–30% of them were correctly flagged. In short, the model often said “No Default” even when some people did default.
 
@@ -409,7 +411,7 @@ ggroc(roc_obj) +
   theme_minimal()
 ```
 
-After training, we applied the logistic model to the hold-out test set of 6,000 clients to evaluate its real performance. The results on the test set were consistent with the cross-validation findings. The model’s confusion matrix on the test data is summarized below:
+After training, we applied the logistic model to the hold-out test set of 5,999 clients to evaluate its real performance. The results on the test set were consistent with the cross-validation findings. The model’s confusion matrix on the test data is summarized below:
 
 ```{R, include=FALSE}
 # Predict on test data
@@ -481,11 +483,11 @@ cm_stats %>%
 ```
 From this, we computed:
 
--   Accuracy was 81.2%. The model correctly predicted 81% of 6,000 test cases. This was better than the null accuracy of 77.9%, which reflects always guessing “No default.” A test (p < 1e-9) confirmed this was significantly better than chance.
+-   Accuracy was 81.2%. The model correctly predicted 81% of 5,999 test cases. This was better than the null accuracy of 77.9%, which reflects always guessing “No default.” A test (p < 1e-9) confirmed this was significantly better than chance.
 
 -   Sensitivity (Recall) was 24.9%. The model found only 330 of 1,327 actual defaulters. It missed about 75%. This shows the model is cautious and mostly predicts “No default.”
 
--   Specificity was 97.2%. It correctly identified 4,541 of 4,673 non-defaulters. The model rarely labeled safe customers as risky.
+-   Specificity was 97.2%. It correctly identified 4,541 of 4,672 non-defaulters. The model rarely labeled safe customers as risky.
 
 -   Precision was 71.6%. When it predicted default, it was right 72% of the time. It flagged few people, but those flags were usually correct.
 
@@ -497,7 +499,7 @@ The logistic model was good at spotting safe clients, but it missed most default
 
 Even with its limits, the model gave useful insights. Its coefficients show which features affect the odds of default.
 
-1.  Payment status (PAY_0–PAY_6): These were the top predictors. For example, if PAY_0 increases by one level (e.g., from on-time to one month late), the odds of default go up about 4 times. More months late means even higher risk. This matches our earlier findings.
+1.  Payment status (PAY_0–PAY_6): This model treats repayment codes as numeric. A one-unit change in a code may have a different meaning at different points of the scale, which limits interpretation of a single odds ratio.
 
 2.  Credit limit (Limit_BAL): The coefficient was slightly negative. Customers with higher limits were a bit less likely to default. It suggests banks assign higher limits to more reliable clients.
 
@@ -513,7 +515,7 @@ Decision trees and their ensemble variants often perform well for classification
 
 ### 6.1 Decision Tree
 
-We first trained a single classification tree using the CART algorithm. To avoid overfitting, we pruned the tree based on cross-validation: the complexity parameter was set to cp = 0.002, which resulted in a tree of depth 4. This pruned tree represented a set of simple decision rules for predicting default.
+We trained a classification tree with a fixed complexity parameter of 0.002 to limit splitting.
 
 ```{r fig.show='hold', out.width='50%', fig.align='center', echo=FALSE}
 tree_model <- rpart(default ~ ., data = trainData, method = "class", control = rpart.control(cp = 0.002))
@@ -594,7 +596,7 @@ A key advantage of a decision tree is that it is easy to interpret. It gives cle
 
 This rule flags customers who were on time three months ago but are now two months behind. It suggests that a sudden recent delinquency, even after a good history, signals serious risk. This makes sense. A borrower who has just started falling behind may be facing new financial stress. This rule can easily be explained to managers and stakeholders.
 
-Performance of the Decision Tree: On the test set, the pruned decision tree reached about 82.0% accuracy and a ROC AUC of 0.65. It found more defaulters than logistic regression, with a sensitivity of 32%. However, it had lower specificity and a lower AUC than logistic regression (0.65 vs. 0.72). This means it caught more defaulters, but it was worse at ranking risk overall.
+Performance of the Decision Tree: On the test set, the decision tree reached about 82.0% accuracy and a ROC AUC of 0.65. It found more defaulters than logistic regression, with a sensitivity of 32%. However, it had lower specificity and a lower AUC than logistic regression (0.65 vs. 0.72). This means it caught more defaulters, but it was worse at ranking risk overall.
 
 This is a typical trade-off. The tree used sharp splits to find some defaulters more clearly. But as a single tree, it may also overfit and fail to generalize to new data.
 
@@ -701,7 +703,7 @@ Together, these top features reflect two key risks: missing payments and carryin
 
 We also used Extreme Gradient Boosting (XGBoost), which is a newer and often stronger method for building tree ensembles. Gradient boosting builds trees one at a time, with each new tree trying to fix the mistakes made by the previous ones. XGBoost is a popular version of this method because it includes tools to prevent overfitting and is known for its speed and strong performance. It’s widely used in machine learning competitions.
 
-We trained the XGBoost model in R using the xgboost package and set it up for binary classification with a logistic objective. For tuning, we used part of the training data as a validation set and applied early stopping. We mostly used the default settings and did not spend much time tuning details like learning rate or tree depth due to time limits. So while the model wasn’t fully optimized, it should still perform well.
+We trained XGBoost with a binary logistic objective for 100 boosting rounds. We fixed the round count in advance and used the holdout set for evaluation.
 
 ```{r, include=FALSE}
 library(xgboost)
@@ -817,7 +819,7 @@ Comparison: At this point, both Random Forest and XGBoost clearly perform better
 
 As another method, we tested a Support Vector Machine (SVM) with a radial basis function (RBF) kernel. SVMs are strong classifiers that work well with complex, nonlinear patterns. Unlike decision trees, SVMs don’t split features into parts. Instead, they try to draw the best boundary between the two classes by creating the widest possible margin. The RBF kernel helps the model find curved or flexible boundaries in the original feature space. 
 
-We performed a 5-fold cross-validated grid search to tune the SVM’s regularization parameter C (the cost parameter) for the RBF kernel. We tested values C ∈ {0.01, 0.1, 1, 10, 100} and selected the value that gave the highest cross-validated AUC on the training set. The best performing C was 1, which we then used to train the final SVM on the full training set.
+We explored five cost values (0.01, 0.1, 1, 10 and 100) by five-fold cross-validation on a random half of the training set. The tuning function used its default classification error. The final fit below uses a fixed cost of 1 and the first 12,000 training rows. This smaller training sample limits comparisons with other models.
 
 ```{r, include=FALSE}
 set.seed(123)
@@ -890,7 +892,7 @@ From the confusion matrix, we found the following:
 
 - Precision = 0.705 (approximately 70.5% of those predicted to default were actual defaulters). Of the customers SVM predicted as defaulters, about 70% actually were. This is close to logistic regression (~72%) and better than the tree models (~65%), meaning SVM’s default warnings are fairly reliable.
 
-Overall, the SVM model found a balance. It caught more defaulters than logistic regression, while still keeping most of its predictions accurate. Its balanced accuracy (average of sensitivity and specificity) was about 0.72—simliar than logistic’s ~0.72, but still not as high as the tree ensemble models (~0.65).
+The mean of sensitivity and specificity gives a balanced accuracy of about 64%. ROC AUC describes a different property, the ranking of accounts over all thresholds.
 ```{r, include=FALSE}
 svm_prob  <- attr(predict(svm_model, testData, probability = TRUE), 
                   "probabilities")[, "Yes"]
@@ -1067,7 +1069,7 @@ In conclusion, even a simple neural network matched the best tree-based models i
 
 ## 9 Variable Selection with LASSO and Ridge
 
-Given the large number of features in our model, we also explored regularized logistic regression as a way to perform automatic feature selection and potentially improve generalization. In particular, we applied LASSO (L1) regularization and Ridge (L2) regularization to the logistic regression model using the glmnet package. Regularization adds a penalty term to the logistic model’s loss function that either constrains the sum of absolute coefficients (LASSO) or the sum of squared coefficients (Ridge), which can shrink less important coefficients towards zero. LASSO, in particular, can force some coefficients to become exactly zero, effectively removing those variables from the model – this is useful for feature selection and simplifying the model. We used 10-fold cross-validation on the training set to choose the optimal regularization strength (the tuning parameter $\lambda$) for both LASSO and ridge. For each type of penalty, glmnet provides a sequence of models for various $\lambda$ values, and we picked the value of $\lambda$ that maximized the cross-validated AUC (or minimized deviance).
+We fit LASSO (L1) and ridge (L2) logistic regressions with glmnet. LASSO can set coefficients to zero, while ridge generally shrinks them without removing variables. For each penalty we used five-fold cross-validation on the training set and selected the value of $\lambda$ with the highest mean ROC AUC.
 
 ```{r, include=FALSE}
 
@@ -1175,9 +1177,9 @@ auc_full      <- auc(roc_full)
 cat(sprintf("AUC (LASSO) = %.3f; AUC (full logit) = %.3f\n", auc_lasso, auc_full))
 ```
 
-Unlike LASSO, Ridge regression doesn’t remove features—it just shrinks the coefficients, especially for less important ones. In our case, the ridge-penalized logistic model kept all features, but with smaller weights for the less useful variables. Its performance was also about the same as the standard logistic model, with an AUC around 0.72.
+Ridge regression retained all predictors. We computed its coefficients but did not include ridge in the holdout comparison below.
 
-Ridge can be helpful when features are highly correlated because it spreads the influence across them more evenly. This can make the model more stable. Since our main goal is prediction—not interpreting exact coefficients—ridge didn’t bring major gains, but it confirmed that multicollinearity wasn’t a big problem.
+Ridge can stabilize coefficient estimates when predictors are highly correlated.
 
 Conclusion on Regularization:
 LASSO gave us a simpler version of the logistic model by removing two redundant features (BILL_AMT4 and BILL_AMT5) without hurting performance. The LASSO model had the same test accuracy (~81.2%), AUC (~0.72), recall (~25%), and precision (~72%) as the full logistic model. This is exactly what we want from regularization: a model that’s simpler, easier to deploy, and just as effective.
@@ -1357,7 +1359,7 @@ As an example, consider a hypothetical customer with the following profile:
 - **Education**: University graduate  
 - **Marital status**: Single  
 - **Credit limit**: NT\$50,000  
-- **Repayment status**: On-time payment for months 1–6 (`PAY_2` through `PAY_6` = 0), but 1 month late in the most recent month (`PAY_0` = 1).  
+- **Repayment status**: Code 0 for the five earlier months (`PAY_2` through `PAY_6`) and code 1 for the most recent month (`PAY_0`).
 - **Bill amounts and payment amounts**: Average values.  
 
 ```{r, echo=FALSE}
@@ -1409,28 +1411,28 @@ pred_probs <- predict(logit_model,
 # Extract probability of default = “Yes”
 pred_prob <- pred_probs[ , "Yes"]
 
-# 4. Decide approval with threshold = 0.5
-decision <- ifelse(pred_prob < 0.5, "Approve", "Reject")
+# 4. Classify the outcome measured in the dataset
+classification <- ifelse(pred_prob >= 0.5, "Default", "No default")
 
-cat("Credit line decision for this customer:", decision, "\n")
+cat("Predicted next-month outcome:", classification, "\n")
 ```
-Plugging these into our logistic regression model yields an estimated default probability of about 34.6%. Using a cutoff of 50%, the model would predict no default for this client (because 0.346 < 0.50). In practical terms, the model views this customer as a low-to-moderate risk. Therefore, the recommendation would be to approve the credit line. The low predicted risk reflects that the client has an on-time history except one recent delay and a modest credit limit. If the customer had more or larger late payments, the probability would rise and might trigger a “reject” recommendation.
+The cutoff turns an estimated probability into a next-month default prediction for an existing account. The study contains no outcomes for declined applicants and cannot establish an approval policy.
 
 ## Conclusion
 
 In this project, we used several machine learning methods to predict next-month credit card default. We worked with the UCI dataset of Taiwanese credit card clients. The methods included logistic regression, regularized models like LASSO, decision trees, ensemble learners (Random Forest and XGBoost), kernel-based methods, and neural networks. Our goal was to compare these models and find the best one for both prediction and understanding default risk.
 
-Model Performance Summary: Table 19 and the earlier discussion summarize the results. The ensemble tree models performed best. Random Forest had the strongest overall metrics. It reached 81.8% accuracy, 0.76 AUC, 38% recall, and 66% precision on the test set. 
+Table 19 shows how the ranking depends on the metric. The random forest reached 82.0% accuracy, 0.76 ROC AUC, 37% recall and 66% precision. The neural network had the highest reported ROC AUC (0.77).
 
 XGBoost and the one-layer neural network gave similar results. Their AUCs were around 0.76–0.77. Their recall was between 36–38%, and precision was about 64–66%.
 
-Simpler models didn’t perform as well. Logistic regression had 81.2% accuracy, 0.72 AUC, and just 25% recall. The pruned decision tree had slightly higher accuracy (82.0%) but a lower AUC (0.65) and 32% recall. These models missed many defaulters. Even though their accuracy was decent, the low recall makes them less useful in practice.
+Simpler models didn’t perform as well. Logistic regression had 81.2% accuracy, 0.72 AUC, and just 25% recall. The decision tree had slightly higher accuracy (82.0%) but a lower AUC (0.65) and 32% recall. These models missed many defaulters. Even though their accuracy was decent, the low recall makes them less useful in practice.
 
 LASSO performed like logistic regression (same accuracy and AUC, same 25% recall), but used fewer features. This means we can simplify the model without losing accuracy, though we won’t gain much either.
 
 Key Drivers of Default Risk: All the advanced models pointed to the same key insight: recent payment behavior is the top predictor of default. Variables like PAY_0 to PAY_6—especially PAY_0—were always ranked most important. If a customer recently missed a payment, their risk of default increased sharply. This pattern showed up in every model. In the logistic model, the odds of default rose steeply for each delay. In the tree-based models and neural net, the same variables drove most of the splits and weights. Bill amounts also mattered, especially the most recent ones (like BILL_AMT1 and BILL_AMT2). High balances meant higher risk. But demographic factors such as age, gender, education, and marriage had little impact. They had small coefficients in logistic regression and low importance in tree models. LASSO confirmed this by shrinking many demographic and bill amount coefficients close to zero. It even dropped BILL_AMT4 and BILL_AMT5 entirely, which suggests those variables added little beyond the others. This supports the idea that behavior, not background, is what truly drives credit risk.
 
-Recommended Model and Use: For a real-world credit system, Random Forest stands out as a strong choice. It offers higher recall than logistic regression, catching more defaulters. This is useful if the goal is early intervention. For example, it found 38% of defaulters, compared to only 25% with logistic regression. That’s about 50% more, which could reduce financial losses if those customers are flagged in time. If avoiding false positives is more important, XGBoost is also a good option. It had slightly better precision and very similar recall. In practice, the two models could work together. For instance, the bank might flag customers only if both models agree, or use XGBoost to recheck Random Forest predictions. Both models are far better than the logistic baseline. They show that nonlinear ensemble methods work best for this dataset.
+Implications for use: At the reported cutoffs, every model missed more than half of the observed defaults. Choosing an operating threshold would require evidence about the costs of missed events and false alerts, plus validation on later cohorts.
 
 Limitations and Future Work:
 
@@ -1441,7 +1443,7 @@ Limitations and Future Work:
 -  One-Shot Evaluation: We evaluated our models once. In practice, models should be monitored and recalibrated over time. We also didn’t analyze profit impact. Future work could measure how better predictions affect revenue and cost.
 -  Interpretability: While ensemble and neural models are harder to interpret, we used variable importance and trends to check their behavior. For real deployment, tools like SHAP or LIME could help explain model decisions.
 
-In sum, we tested seven models and validated their performance on a test set. Random Forest and XGBoost stood out for their ability to detect defaulters. LASSO helped simplify models, and clustering added extra value for customer segmentation.
+In sum, we tested seven models and validated their performance on a test set. Random Forest and XGBoost stood out for their ability to detect defaulters. LASSO helped simplify the logistic model.
 
 Together, these tools show how machine learning can support smarter credit risk decisions. With further tuning and the use of additional data, these models could become powerful, real-world systems for managing credit portfolios.
 
