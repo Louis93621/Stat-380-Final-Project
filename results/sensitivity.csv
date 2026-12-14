@@ -1,0 +1,3 @@
+"cohort","n","events","snapshot_auc","history_auc","gain"
+"all",6000,1327,0.752233,0.773602,0.021369
+"unseen_profile",5820,1242,0.752696,0.772221,0.019525

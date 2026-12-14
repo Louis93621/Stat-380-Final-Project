@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Payment history and credit default · STAT 380</title>
+  <meta name="description" content="An empirical study of next-month credit card default across 30,000 accounts in Taiwan. Compare one to six months of payment history.">
+  <link rel="icon" href="data:,">
+  <style>@style@</style>
+</head>
+<body id="top">
+  <a class="skip" href="#findings" data-zh="跳至研究結果">Skip to findings</a>
+  <header class="wrap">
+    <a class="brand" href="#top">
+      <svg width="37" height="34" viewBox="0 0 37 34" aria-hidden="true">
+        <path fill="currentColor" d="M1 31V21l7-5v15zm10 0V14l7-5v22zm10 0V7l7-5v29z"/>
+        <path fill="var(--rust)" d="M31 2h6v6h-6z"/>
+      </svg>STAT 380
+    </a>
+    <nav>
+      <a href="#findings" data-zh="研究結果">Findings</a>
+      <a href="#threshold" data-zh="門檻比較">Thresholds</a>
+      <a href="#diagnostics" data-zh="模型診斷">Diagnostics</a>
+      <a href="#methods" data-zh="研究方法">Methods</a>
+    </nav>
+    <div class="tools">
+      <button id="lang" type="button" lang="zh-Hant">繁體中文</button>
+      <button id="print" type="button" aria-label="Print report">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+          <path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM16 11h2"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+  <main>
+    <section id="findings" class="wrap">
+      <div class="hero grid">
+        <div>
+          <div class="kicker"><i></i><span data-zh="信用風險研究　／　台灣，2005 年">Credit card default &nbsp; / &nbsp; Taiwan, 2005</span></div>
+          <h1 lang="en">What do <em>five more<br>months</em> tell us?</h1>
+          <h1 lang="zh-Hant">多看<em>五個月</em>，<br>能多知道什麼？</h1>
+          <p class="deck" data-zh="在同一批 6,000 個測試帳戶中，保留九月的信用額度、還款狀態、帳單與付款金額，再加入前五個月的紀錄，模型更能辨別下個月可能違約的帳戶。">We compared two forecasts of next-month default on the same 6,000 accounts. Both used September’s credit limit, repayment status, bill and payment. One also looked back to April.</p>
+          <div class="comparison">
+            <div><small data-zh="單月 AUC">One-month AUC</small><strong id="before"></strong></div>
+            <svg width="46" height="22" viewBox="0 0 46 22" aria-hidden="true"><path d="M0 11h44M34 1l10 10-10 10" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+            <div><small data-zh="六個月 AUC">Six-month AUC</small><strong id="after"></strong></div>
+          </div>
+          <p class="gain" id="gain"></p>
+        </div>
+        <figure class="plot">
+          <div class="figure-header">
+            <span class="label" data-zh="圖 01　／　訓練集交叉驗證">Fig. 01 &nbsp; / &nbsp; Training set · 5 folds</span>
+            <span class="unit">ROC AUC</span>
+          </div>
+          <div id="cv-graph" class="graph"></div>
+          <div id="months" class="months" role="group"></div>
+          <div class="pick" aria-live="polite"><span id="cv-period"></span><b id="cv-value"></b></div>
+          <span id="cv-step"></span>
+          <figcaption data-zh="點選月份數，比較 24,000 個訓練帳戶的五折交叉驗證結果。圖中每個帳戶的預測都來自未使用該帳戶訓練的模型。">Select a window to compare five-fold predictions on 24,000 training accounts. These estimates are separate from the test results.</figcaption>
+        </figure>
+      </div>
+      <aside class="note">
+        <span class="label" data-zh="如何解讀">Reading the result</span>
+        <p data-zh="隨機配對一個違約與一個未違約帳戶，六個月模型將違約者排在較高風險的機率約為 77.4%，同分計一半。若只用九月的還款狀態，AUC 為 0.7198。直接從這個基準比較，會混入新增金額欄位的效果。">In a random pair of accounts with different outcomes, the six-month model ranks the one that defaulted higher about 77.4% of the time, counting ties as half. Using only September’s repayment code gives 0.7198 AUC. Comparing against that baseline would mix the value of older records with the value of adding amounts.</p>
+      </aside>
+    </section>
+    <section id="threshold">
+      <div class="wrap grid">
+        <div>
+          <div class="kicker" data-zh="02　／　門檻比較">02 &nbsp; / &nbsp; Thresholds</div>
+          <h2 data-zh="多找出多少違約帳戶？">How many defaults would we catch?</h2>
+          <p data-zh="當預測機率達到門檻時，就標記該帳戶。拖動滑桿，觀察同一門檻下兩個模型的差異。">Flag an account when its predicted risk reaches the cutoff. Move the slider to compare both models at the same threshold.</p>
+          <div class="range-title"><label for="cutoff" data-zh="預測機率門檻">Probability cutoff</label><output id="pct" for="cutoff"></output></div>
+          <input type="range" min="0" max="100" step="1" value="25" id="cutoff">
+          <div id="presets">
+            <button type="button" data-set="0">0%</button>
+            <button type="button" data-set="25">25%</button>
+            <button type="button" data-set="50">50%</button>
+            <button type="button" data-set="75">75%</button>
+            <button type="button" data-set="100">100%</button>
+          </div>
+        </div>
+        <div class="counts">
+          <div class="figure-header">
+            <span class="label" data-zh="測試集　／　6,000 個帳戶">Test set &nbsp; / &nbsp; 6,000 accounts</span>
+            <span id="current"></span>
+          </div>
+          <table>
+            <thead><tr><th scope="col" data-zh="結果">Outcome</th><th scope="col" data-zh="單月">1 month</th><th scope="col" data-zh="六個月">6 months</th><th scope="col" data-zh="差額">Change</th></tr></thead>
+            <tbody id="counts"></tbody>
+          </table>
+          <p id="tradeoff" aria-live="polite"></p>
+          <small data-zh="門檻僅供比較。決定採用何種門檻需要考慮漏報與誤報的成本。若未標記任何帳戶，精確率以「—」表示。">Illustrative cutoffs only. A choice depends on the costs of misses and false alerts. A dash indicates no flags and undefined precision.</small>
+        </div>
+      </div>
+    </section>
+    <section id="diagnostics" class="wrap">
+      <div class="kicker" data-zh="03　／　模型診斷">03 &nbsp; / &nbsp; Diagnostics</div>
+      <h2 data-zh="風險排序與機率準確度">Risk ranking and probability error</h2>
+      <p class="intro" data-zh="同一測試集上的五種預測。ROC AUC 和平均精確率（AP）越高越好，Brier 分數與對數損失越低越好。">Five estimates on the same test set. Higher ROC AUC and average precision (AP) indicate better ranking. Lower Brier scores and log loss indicate smaller probability errors.</p>
+      <table class="models">
+        <thead><tr><th scope="col" data-zh="模型">Model</th><th scope="col">AUC ↑</th><th scope="col">AP ↑</th><th scope="col">Brier ↓</th><th scope="col" data-zh="對數損失 ↓">Log loss ↓</th></tr></thead>
+        <tbody id="scores"></tbody>
+      </table>
+      <p class="caption" data-zh="延伸模型加入八項衍生特徵，屬於探索性分析。雖然它在測試集上的 AUC 較高，但在訓練集交叉驗證中的 AP 比六個月模型低。">The exploratory model adds eight derived features. It has a higher test AUC, but its cross-validated AP on training accounts falls below the six-month model’s.</p>
+      <div class="grid calibration">
+        <div>
+          <h3 data-zh="預測機率符合實際比例嗎？">Do the probabilities line up?</h3>
+          <p data-zh="每個點代表一組預測機率相近的帳戶。點落在對角線上方，代表該組的實際違約率高於模型預測。垂直線是 Wilson 95% 信賴區間。">Each dot represents accounts with similar predicted risk. Above the diagonal, more defaults occurred than predicted. Vertical lines show 95% Wilson intervals.</p>
+          <label for="cal-model" class="label" data-zh="選擇模型">Select model</label>
+          <select id="cal-model">
+            <option value="recent" data-zh="最近還款狀態">Latest status</option>
+            <option value="snapshot" data-zh="單月">One month</option>
+            <option value="history" selected data-zh="六個月">Six months</option>
+            <option value="extended" data-zh="延伸模型">Exploratory</option>
+          </select>
+          <div class="stats">
+            <div><small data-zh="預測平均">Mean forecast</small><strong id="forecast"></strong></div>
+            <div><small data-zh="實際違約率">Observed</small><strong id="observed"></strong></div>
+            <div><small data-zh="校準斜率">Slope</small><strong id="slope"></strong></div>
+          </div>
+          <small data-zh="理想的校準斜率為 1。接近 1 時，局部預測仍可能有偏差。">A calibration slope near the ideal of 1 can still hide local errors.</small>
+        </div>
+        <figure class="plot">
+          <div class="figure-header"><span class="label" data-zh="實際違約率">Observed default rate</span><span class="unit" data-zh="測試集">Test set</span></div>
+          <div class="graph" id="reliability"></div>
+          <figcaption class="right" data-zh="平均預測機率 →">Mean predicted risk →</figcaption>
+        </figure>
+      </div>
+      <details>
+        <summary data-zh="各機率區間的帳戶數與違約率">Account counts and rates by probability band</summary>
+        <table>
+          <thead><tr><th scope="col" data-zh="區間">Band</th><th scope="col" data-zh="戶數">N</th><th scope="col" data-zh="預測">Prediction</th><th scope="col" data-zh="實際">Observed</th><th scope="col" data-zh="95% 區間">95% CI</th></tr></thead>
+          <tbody id="bins"></tbody>
+        </table>
+        <small data-zh="每組包含下限，不含上限。最後一組包含 100%。">Each band includes its lower endpoint. Only the last band includes its upper endpoint.</small>
+      </details>
+      <details>
+        <summary data-zh="固定 50% 門檻下的分組差異">Subgroup differences at a fixed 50% cutoff</summary>
+        <p data-zh="六個月模型在各組的召回率與誤報率，括號內為 Wilson 95% 信賴區間。性別與年齡各自涵蓋整個測試集。這些欄位僅用於事後檢視。觀察到的差異不足以判定原因或公平性。">Six-month recall and false positive rate with 95% Wilson intervals. Sex and age each partition the same test set. These fields were used only for auditing. The observed gaps cannot establish their cause or determine fairness.</p>
+        <table>
+          <thead><tr><th scope="col" data-zh="分組">Group</th><th scope="col" data-zh="戶數">N</th><th scope="col" data-zh="召回率">Recall</th><th scope="col" data-zh="誤報率">False positive rate</th></tr></thead>
+          <tbody id="groups"></tbody>
+        </table>
+      </details>
+    </section>
+    <section id="methods" class="wrap">
+      <div class="kicker" data-zh="04　／　研究方法與限制">04 &nbsp; / &nbsp; Methods and limits</div>
+      <h2 data-zh="這份資料能回答什麼？">What can this cohort tell us?</h2>
+      <div class="methods">
+        <div><h3 data-zh="相同的測試帳戶">A common holdout</h3>
+          <p data-zh="台灣的 30,000 個既有信用卡帳戶涵蓋 2005 年 4 至 9 月，其中 6,636 個在次月違約。按結果分層，24,000 個帳戶用於訓練，6,000 個用於測試，包含 1,327 次違約。">Among 30,000 existing credit card accounts in Taiwan observed from April to September 2005, 6,636 defaulted the next month. Stratified sampling assigned 24,000 accounts to training and 6,000 to testing, including 1,327 defaults.</p>
+          <p data-zh="所有邏輯斯迴歸模型都排除識別碼與人口統計欄位。單月模型納入最近的還款代碼與三個金額欄位。每回溯一個月，就增加一項延遲指標、帳單與付款金額。">All logistic regressions exclude identifiers and demographic fields. The snapshot uses the latest repayment code and three amounts. Each earlier month adds a delay indicator, a statement balance and a payment.</p>
+        </div>
+        <div><h3 data-zh="不確定性與適用範圍">Uncertainty and scope</h3>
+          <p id="intervals"></p>
+          <p id="overlap"></p>
+          <p data-zh="這次追蹤研究沿用看過的測試集，結果屬於描述性比較。單一歷史樣本無法驗證未來表現、被拒絕申請者的結果或授信決策的影響。">This follow-up reuses a previously examined holdout. Comparisons are descriptive. A single historical cohort cannot verify future performance, outcomes for rejected applicants or the effects of lending decisions.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <div><b data-zh="資料來源與授權">Data and license</b>
+      <p>I. Yeh (2009). <a href="https://doi.org/10.24432/C55S3H">Default of Credit Card Clients</a>. UCI · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+      <p data-zh="本研究轉換原始試算表並計算彙總統計。報告僅含彙總資料。">Workbook converted for this analysis. This report includes aggregate statistics only.</p>
+    </div>
+    <a href="#top" data-zh="回頁首 ↑">Back to top ↑</a>
+  </footer>
+  <script type="application/json" id="data">@data@</script>
+  <script>@script@</script>
+</body>
+</html>
