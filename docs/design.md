@@ -15,9 +15,9 @@ All models with predictors are logistic regressions with an intercept. Monetary 
 | Window | Included terms |
 | --- | --- |
 | Status only | Categorical September repayment code `PAY_0`, retaining −2, −1, 0, 1 and 2 separately and pooling ≥3 |
-| One month | Status, credit limit, September statement and September payment |
-| Two through six months | One-month terms plus one code ≥2 indicator, one bill and one payment for each added month, from August back to April |
-| Exploratory | All six-month terms plus the eight summaries below |
+| One-month snapshot | Status, credit limit, September statement and September payment |
+| Two to six months (six = six-month history) | One-month terms plus one code ≥2 indicator, one bill and one payment for each added month, from August back to April |
+| Exploratory extension | All six-month terms plus the eight summaries below |
 
 The monthly code sequence is `PAY_0`, then `PAY_2` through `PAY_6`. Bill and payment suffixes run from 1 to 6. The model uses the recorded values without imposing meanings on poorly documented codes. The contrast depends on the chosen representation of earlier months.
 
@@ -33,7 +33,22 @@ Confidence intervals condition on the fitted models and observed test class coun
 
 ## Report and checks
 
-[The builder](../analysis/report.py) reads a fixed subset of aggregate columns, checks cohort totals and threshold order, then embeds the data with the [report source](../report/). Latin typography uses [Newsreader](../report/fonts/newsreader-OFL.txt) and [IBM Plex Sans](../report/fonts/ibm-plex-sans-OFL.txt) distributed under the SIL Open Font License. Traditional Chinese uses installed system fonts.
+[The builder](../analysis/report.py) reads a fixed subset of aggregate columns, checks cohort totals and threshold order, then embeds the data with the [report source](../report/). Latin typography uses [Bodoni Moda](../report/fonts/bodoni-moda-OFL.txt) for display figures and headings, [Newsreader](../report/fonts/newsreader-OFL.txt) for running text and [IBM Plex Sans](../report/fonts/ibm-plex-sans-OFL.txt) for labels, tables and controls, all distributed under the SIL Open Font License. Traditional Chinese uses installed system fonts (PingFang TC, Noto Sans CJK TC or Microsoft JhengHei).
+
+The page is styled as a piece of security printing. Colours are CSS custom properties: a pale tinted paper `#f1f3ea`, green-black ink `#13231f`, intaglio green `#0b5a4a` for the six-month history and the rules, blue-black `#1c3557` for the one-month snapshot and serial red `#a3301c` for serial numbers, section numbers and worse-than-baseline changes. The two models also differ by mark shape (square and circle), so colour is never the only cue. The guilloche rosette, band, corner and ground patterns are static path data computed by [`scripts/guilloche.py`](../scripts/guilloche.py), so the page draws no curves at load. They sit in marked blocks of the report source: the rosette and brand mark between `<!-- guilloche:rosette -->` and `<!-- guilloche:mark -->` comments in `report/index.html`, and the band, corner and ground data URIs in the custom properties between `/* guilloche:begin */` and `/* guilloche:end */` at the end of `report/style.css`. To change the artwork, edit the curves or colours in the script, then run `python scripts/guilloche.py --write` to replace those blocks and `python analysis/report.py` to rebuild the page; without `--write` the script only prints the snippets. Under `prefers-reduced-motion: reduce` nothing moves.
+
+Text contrast was checked from the token values, because the automated audit cannot measure text over the textured layers (it reports those nodes as incomplete rather than failing them). Ratios for text colours (rows) on each background:
+
+| Text on | Paper `#f1f3ea` | Panel `#f6f7f1` | Threshold band `#e4eadb` | Ground lines `#dde4d3` | Hero band lines `#c3d2c1` |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Ink `#13231f` | 14.56 | 15.14 | 13.27 | 12.51 | 10.33 |
+| Body `#2c3c37` | 10.37 | 10.78 | 9.45 | 8.91 | 7.36 |
+| Muted `#4a5a53` | 6.51 | 6.77 | 5.94 | 5.60 | 4.62 |
+| Green `#0b5a4a` | 7.28 | 7.57 | 6.64 | 6.26 | 5.17 |
+| Blue `#1c3557` | 11.05 | 11.49 | 10.08 | 9.50 | 7.85 |
+| Red `#a3301c` | 6.26 | 6.50 | 5.70 | 5.38 | 4.44 |
+
+The last column is the worst case, where a hairline of the hero band crosses a letter at full strength; the band layer is drawn at 85% opacity, which lifts red to 4.69:1 and muted to 4.88:1. Panel text on a filled green control is 7.57:1. The certificate title and serial number sit on a panel-coloured strip, so the rosette lines do not cross them.
 
 To run the browser checks locally with Node 22 and an installed Chromium browser, set `CHROME_PATH` to its executable. This example uses a temporary package directory.
 
@@ -44,3 +59,9 @@ NODE_PATH="$check_dir/node_modules" CHROME_PATH=/usr/bin/chromium node scripts/c
 ```
 
 The checks intercept all page requests, supply only the local report and fail on additional requests. The audit covers widths of 320, 390, 768 and 1,280 pixels in both languages. Automated rules cover part of accessibility testing. Screen-reader behavior still requires manual review.
+
+The README screenshots come from the built report. With the same packages and `CHROME_PATH`, this writes `docs/report.png` and `docs/report-zh.png` (1440 × 900 heroes) and `docs/thresholds.png` (1440 × 567, threshold panel at the default 25% cutoff).
+
+```sh
+NODE_PATH="$check_dir/node_modules" CHROME_PATH=/usr/bin/chromium node scripts/capture.cjs
+```

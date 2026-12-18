@@ -79,7 +79,7 @@ async function check() {
     await page.goto(url);
     assert.ok(await page.evaluate(async () => {
       await document.fonts.ready;
-      return [...document.fonts].length === 3 && [...document.fonts].every(f => f.status === 'loaded');
+      return [...document.fonts].length === 4 && [...document.fonts].every(f => f.status === 'loaded');
     }), 'Embedded fonts failed to load');
     await page.locator('details').evaluateAll(items => items.forEach(el => el.open = true));
     for (const lang of ['en', 'zh-Hant']) {

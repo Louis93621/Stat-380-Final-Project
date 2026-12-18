@@ -66,10 +66,10 @@ def build(folder):
         return (ASSETS / path).read_text(encoding="utf-8").strip()
 
     css = read("style.css")
-    for name in ("newsreader", "newsreader-italic", "ibm-plex-sans"):
+    for name in ("bodoni-moda", "bodoni-moda-italic", "newsreader", "ibm-plex-sans"):
         raw = (ASSETS / "fonts" / f"{name}.woff2").read_bytes()
         css = css.replace(f"@{name}@", quote_from_bytes(raw, safe=""))
-    licenses = "\n".join(read(f"fonts/{name}-OFL.txt") for name in ("newsreader", "ibm-plex-sans"))
+    licenses = "\n".join(read(f"fonts/{name}-OFL.txt") for name in ("bodoni-moda", "newsreader", "ibm-plex-sans"))
     data = json.dumps(load_results(folder), allow_nan=False, separators=(",", ":"))
     return (read("index.html").replace("@style@", f"/*\n{licenses}\n*/\n{css}")
             .replace("@script@", read("study.js"))
