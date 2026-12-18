@@ -1,0 +1,53 @@
+name: Study page
+on:
+  push:
+    branches: [main]
+    paths:
+      - docs/credit-study.html
+      - .github/workflows/pages.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deployment at a time; a newer run waits instead of cancelling the one in progress.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Assemble the study page
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Read the Pages settings
+        uses: actions/configure-pages@v6
+      # The site is the self-contained study alone, served as the index page.
+      - name: Collect the published files
+        run: |
+          mkdir -p "$RUNNER_TEMP/site"
+          cp docs/credit-study.html "$RUNNER_TEMP/site/index.html"
+      - name: Package the site
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: ${{ runner.temp }}/site
+
+  deploy:
+    name: Publish the study page
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
