@@ -2,11 +2,11 @@
 
 For **6,000 existing credit card accounts in Taiwan**, extending the observation window from September to April–September (the **one-month snapshot** against the **six-month history**) raised next-month default ROC AUC from **0.7522 to 0.7736**. Both models already knew the latest repayment status, credit limit, statement balance and payment. The paired improvement was **+0.0214** (95% DeLong interval **0.0138–0.0289**).
 
-**[Interactive study](docs/credit-study.html)** · [繁體中文預覽](docs/report-zh.png) · [Threshold comparison](docs/thresholds.png) · [Results](results/) · [Original STAT 380 project](#original-course-project)
+**[Interactive study](https://louis93621.github.io/credit-default-prediction/)** · [繁體中文版](https://louis93621.github.io/credit-default-prediction/?lang=zh-Hant) · [繁體中文預覽](docs/report-zh.png) · [Threshold comparison](docs/thresholds.png) · [Results](results/) · [Original STAT 380 project](#original-course-project)
 
-Open the interactive study link on GitHub, use **Download raw file**, then open `credit-study.html` in a browser. The English and Traditional Chinese report works offline and remembers the chosen language; add `?lang=zh-Hant` to the address to open it in Traditional Chinese. Select a history window, adjust the cutoff or inspect the calibration of each fitted model. All data in the report are aggregates.
+The interactive study opens in the browser from the link above. The English and Traditional Chinese report remembers the chosen language; add `?lang=zh-Hant` to the address to open it in Traditional Chinese. To read it offline, open [`docs/credit-study.html`](docs/credit-study.html) on GitHub, use **Download raw file**, then open the downloaded file in a browser; the single file works without a network connection. Select a history window, adjust the cutoff or inspect the calibration of each fitted model. All data in the report are aggregates.
 
-[![Research note headline: held-out ROC AUC of 0.7522 for the one-month snapshot and 0.7736 for the six-month history, set as two framed figures above the paired gain of +0.0214 (95% CI 0.0138–0.0289)](docs/report.png)](docs/credit-study.html)
+[![Research note headline: held-out ROC AUC of 0.7522 for the one-month snapshot and 0.7736 for the six-month history, set as two framed figures above the paired gain of +0.0214 (95% CI 0.0138–0.0289)](docs/report.png)](https://louis93621.github.io/credit-default-prediction/)
 
 ## What explains the improvement?
 
@@ -71,7 +71,7 @@ python -m unittest discover -s tests -p 'test_*.py' -v
 for file in tests/test-*.R; do Rscript --vanilla "$file" || exit 1; done
 ```
 
-[Continuous integration](.github/workflows/analysis.yml) also checks offline interaction, keyboard use, language switching, embedded fonts, layout and automated accessibility rules in Chrome. Each successful run packages the standalone HTML as `credit-study`. The manual workflow additionally downloads the verified workbook, refits the models and compares all 11 CSVs byte for byte.
+[Continuous integration](.github/workflows/analysis.yml) also checks offline interaction, keyboard use, language switching, embedded fonts, layout and automated accessibility rules in Chrome. Each successful run packages the standalone HTML as `credit-study`. A [separate workflow](.github/workflows/pages.yml) publishes the same file unchanged as the [study page](https://louis93621.github.io/credit-default-prediction/) whenever it changes on `main`. The manual workflow additionally downloads the verified workbook, refits the models and compares all 11 CSVs byte for byte.
 
 [Study protocol](docs/design.md) · [Source verification](docs/source.md) · [Paired intervals](docs/paired.md) · [Probability diagnostics](docs/diagnostics.md) · [Quality and subgroup checks](docs/audit.md)
 
