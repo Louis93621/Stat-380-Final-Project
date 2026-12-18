@@ -1,46 +1,46 @@
 # How much does payment history add?
 
-For **6,000 existing credit card accounts in Taiwan**, extending the observation window from September to April–September raised next-month default ROC AUC from **0.7522 to 0.7736**. Both models already knew the latest repayment status, credit limit, statement balance and payment. The paired improvement was **+0.0214** (95% DeLong interval **0.0138–0.0289**).
+For **6,000 existing credit card accounts in Taiwan**, extending the observation window from September to April–September (the **one-month snapshot** against the **six-month history**) raised next-month default ROC AUC from **0.7522 to 0.7736**. Both models already knew the latest repayment status, credit limit, statement balance and payment. The paired improvement was **+0.0214** (95% DeLong interval **0.0138–0.0289**).
 
 **[Interactive study](docs/credit-study.html)** · [繁體中文預覽](docs/report-zh.png) · [Threshold comparison](docs/thresholds.png) · [Results](results/) · [Original STAT 380 project](#original-course-project)
 
-Open the interactive study link on GitHub, use **Download raw file**, then open `credit-study.html` in a browser. The English and Traditional Chinese report works offline. Select a history window, adjust the cutoff or inspect the calibration of each fitted model. All data in the report are aggregates.
+Open the interactive study link on GitHub, use **Download raw file**, then open `credit-study.html` in a browser. The English and Traditional Chinese report works offline and remembers the chosen language; add `?lang=zh-Hant` to the address to open it in Traditional Chinese. Select a history window, adjust the cutoff or inspect the calibration of each fitted model. All data in the report are aggregates.
 
-[![Research note showing held-out AUC for one and six months and a separate curve for training-set cross-validation](docs/report.png)](docs/credit-study.html)
+[![Research note headline: held-out ROC AUC of 0.7522 for the one-month snapshot and 0.7736 for the six-month history, set as two framed figures above the paired gain of +0.0214 (95% CI 0.0138–0.0289)](docs/report.png)](docs/credit-study.html)
 
 ## What explains the improvement?
 
-The first comparison started with a repayment code alone. Adding the September financial amounts already explains **0.0324** of the **0.0538** AUC increase along this sequence. The one-month snapshot separates that step from the addition of earlier records. These are differences between fitted models under a particular encoding.
+The first comparison started with a repayment code alone (*status only*). Adding the September financial amounts already explains **0.0324** of the **0.0538** AUC increase along this sequence. The one-month snapshot separates that step from the addition of earlier records. These are differences between fitted models under a particular encoding.
 
 | Test model | ROC AUC ↑ | Average precision ↑ | Brier ↓ | Log loss ↓ |
 | --- | ---: | ---: | ---: | ---: |
 | Training event rate | 0.5000 | 0.2212 | 0.1723 | 0.5284 |
-| September repayment status | 0.7198 | 0.4650 | 0.1406 | 0.4503 |
-| **September snapshot** | **0.7522** | **0.5160** | **0.1388** | **0.4432** |
-| **April–September history** | **0.7736** | **0.5492** | **0.1347** | **0.4315** |
-| History with eight exploratory features | 0.7793 | 0.5515 | 0.1335 | 0.4276 |
+| Status only (September repayment code) | 0.7198 | 0.4650 | 0.1406 | 0.4503 |
+| **One-month snapshot** (September) | **0.7522** | **0.5160** | **0.1388** | **0.4432** |
+| **Six-month history** (April–September) | **0.7736** | **0.5492** | **0.1347** | **0.4315** |
+| Exploratory extension (six-month history plus eight derived features) | 0.7793 | 0.5515 | 0.1335 | 0.4276 |
 
 - **How much history?** In [five-fold validation](results/validation.csv) on 24,000 training accounts, AUC rose from 0.7513 with one month to 0.7669 with three and 0.7716 with six. The last three months added 0.0047. Intermediate windows were evaluated on training folds only.
 - **How stable is the difference?** A [paired bootstrap](results/primary_bootstrap.csv) gives a 95% interval of 0.0139–0.0285. The [Brier reduction](results/paired.csv) was 0.00414 (95% interval 0.00278–0.00550). Both estimates condition on the fitted models and test class counts.
 - **What if profiles overlap?** [Excluding 180 test records](results/sensitivity.csv) that match a training record on all 19 raw financial fields leaves 5,820 accounts and an AUC gain of 0.0195. Equal fields do not establish that records belong to the same person.
-- **Does the extension win consistently?** The exploratory model had the highest test AUC. Its training-fold average precision was 0.5302, below 0.5367 for the simpler history model. It remains a separate experiment.
+- **Does the extension win consistently?** The exploratory extension had the highest test AUC. Its training-fold average precision was 0.5302, below 0.5367 for the simpler six-month history. It remains a separate experiment.
 
 ## What changes when the cutoff moves?
 
 Among 1,327 defaults and 4,673 non-defaults, a rule that flags nobody is 77.9% accurate and misses every default. The table shows the counts behind two illustrative cutoffs. An account is flagged when its score reaches the cutoff.
 
-| Cutoff | Defaults found, 1 → 6 months | False alerts, 1 → 6 months | Six-month precision | Six-month recall |
+| Cutoff | Defaults found, one-month snapshot → six-month history | False alerts, one-month snapshot → six-month history | Six-month history precision | Six-month history recall |
 | --- | ---: | ---: | ---: | ---: |
 | 25% | 693 → 746 (+53) | 681 → 675 (−6) | 52.5% | 56.2% |
 | 50% | 453 → 483 (+30) | 195 → 208 (+13) | 69.9% | 36.4% |
 
-Within the six-month model, moving from 50% to 25% finds 263 additional defaults and raises 467 additional false alerts. Choosing a cutoff requires costs for both errors. See [all 101 cutoffs per model](results/curves.csv).
+Within the six-month history, moving from 50% to 25% finds 263 additional defaults and raises 467 additional false alerts. Choosing a cutoff requires costs for both errors. See [all 101 cutoffs per model](results/curves.csv).
 
 ## How reliable are these estimates?
 
-The six-month model predicted a 22.21% average default rate against 22.12% observed. This hides local errors. In the 80–90% band its average forecast was 83.72%, while 121 of 158 accounts defaulted (76.58%). See [bin counts and Wilson intervals](results/reliability.csv) and [model diagnostics](results/summary_scores.csv).
+The six-month history predicted a 22.21% average default rate against 22.12% observed. This hides local errors. In the 80–90% band its average forecast was 83.72%, while 121 of 158 accounts defaulted (76.58%). See [bin counts and Wilson intervals](results/reliability.csv) and [model diagnostics](results/summary_scores.csv).
 
-The [subgroup audit](docs/audit.md) holds the six-month cutoff fixed at 50%. It found 44.3% of defaults among holders under 30 and 31.3% among those aged 50 or older. The intervals overlap. Removing demographic fields from the predictors cannot establish fairness.
+The [subgroup audit](docs/audit.md) holds the six-month history's cutoff fixed at 50%. It found 44.3% of defaults among holders under 30 and 31.3% among those aged 50 or older. The intervals overlap. Removing demographic fields from the predictors cannot establish fairness.
 
 This follow-up reuses a previously examined test split. The comparisons are descriptive. One cohort of existing cardholders from 2005 cannot establish performance on future accounts, outcomes for rejected applicants or the effects of a lending decision. The project publishes aggregate research results only.
 

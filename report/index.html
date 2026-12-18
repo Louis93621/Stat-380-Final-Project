@@ -5,167 +5,232 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Payment history and credit default · STAT 380</title>
   <meta name="description" content="An empirical study of next-month credit card default across 30,000 accounts in Taiwan. Compare one to six months of payment history.">
+  <meta name="color-scheme" content="light">
   <link rel="icon" href="data:,">
   <style>@style@</style>
+  <noscript><style>.needs-js{display:none!important}</style></noscript>
 </head>
 <body id="top">
   <a class="skip" href="#findings" data-zh="跳至研究結果">Skip to findings</a>
-  <header class="wrap">
-    <a class="brand" href="#top">
-      <svg width="37" height="34" viewBox="0 0 37 34" aria-hidden="true">
-        <path fill="currentColor" d="M1 31V21l7-5v15zm10 0V14l7-5v22zm10 0V7l7-5v29z"/>
-        <path fill="var(--rust)" d="M31 2h6v6h-6z"/>
-      </svg>STAT 380
-    </a>
-    <nav>
-      <a href="#findings" data-zh="研究結果">Findings</a>
-      <a href="#threshold" data-zh="門檻比較">Thresholds</a>
-      <a href="#diagnostics" data-zh="模型診斷">Diagnostics</a>
-      <a href="#methods" data-zh="研究方法">Methods</a>
-    </nav>
-    <div class="tools">
-      <button id="lang" type="button" lang="zh-Hant">繁體中文</button>
-      <button id="print" type="button" aria-label="Print report">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
-          <path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM16 11h2"/>
+  <header class="masthead">
+    <div class="wrap bar">
+      <a class="brand" href="#top">
+        <svg class="mark" width="34" height="34" viewBox="-23 -23 46 46" aria-hidden="true">
+          <!-- guilloche:mark --><path d="M21.7 0.0L20.8 -1.0 18.2 -1.5 14.4 -1.2 9.7 0.2 4.8 2.7 0.2 6.1 -3.5 10.1 -6.0 14.1 -7.2 17.5 -7.3 19.8 -6.5 20.6 -5.2 19.8 -4.0 17.2 -3.2 13.1 -3.3 8.1 -4.4 2.6 -6.4 -2.7 -9.1 -7.2 -12.1 -10.6 -14.9 -12.6 -16.9 -13.1 -17.7 -12.3 -16.9 -10.7 -14.5 -8.7 -10.6 -6.8 -5.6 -5.4 -0.0 -4.9 5.6 -5.4 10.6 -6.8 14.5 -8.7 16.9 -10.7 17.7 -12.3 16.9 -13.1 14.9 -12.6 12.1 -10.6 9.1 -7.2 6.4 -2.7 4.4 2.6 3.3 8.1 3.2 13.1 4.0 17.2 5.2 19.8 6.5 20.6 7.3 19.8 7.2 17.5 6.0 14.1 3.5 10.1 -0.2 6.1 -4.8 2.7 -9.7 0.2 -14.4 -1.2 -18.2 -1.5 -20.8 -1.0 -21.7 -0.0 -20.8 1.0 -18.2 1.5 -14.4 1.2 -9.7 -0.2 -4.8 -2.7 -0.2 -6.1 3.5 -10.1 6.0 -14.1 7.2 -17.5 7.3 -19.8 6.5 -20.6 5.2 -19.8 4.0 -17.2 3.2 -13.1 3.3 -8.1 4.4 -2.6 6.4 2.7 9.1 7.2 12.1 10.6 14.9 12.6 16.9 13.1 17.7 12.3 16.9 10.7 14.5 8.7 10.6 6.8 5.6 5.4 0.0 4.9 -5.6 5.4 -10.6 6.8 -14.5 8.7 -16.9 10.7 -17.7 12.3 -16.9 13.1 -14.9 12.6 -12.1 10.6 -9.1 7.2 -6.4 2.7 -4.4 -2.6 -3.3 -8.1 -3.2 -13.1 -4.0 -17.2 -5.2 -19.8 -6.5 -20.6 -7.3 -19.8 -7.2 -17.5 -6.0 -14.1 -3.5 -10.1 0.2 -6.1 4.8 -2.7 9.7 -0.2 14.4 1.2 18.2 1.5 20.8 1.0Z"/><path d="M16.5 0.0L17.4 0.8 17.4 1.5 16.4 2.2 15.3 2.7 15.2 3.4 15.9 4.3 16.6 5.2 16.4 6.0 15.2 6.3 14.1 6.6 13.8 7.2 14.3 8.2 14.7 9.4 14.3 10.0 13.1 10.0 11.9 10.0 11.5 10.5 11.7 11.7 11.8 12.9 11.2 13.4 10.0 13.1 8.9 12.7 8.4 13.1 8.3 14.3 8.1 15.5 7.4 15.8 6.3 15.2 5.3 14.6 4.7 14.8 4.3 15.9 3.8 17.0 3.0 17.2 2.2 16.4 1.4 15.5 0.7 15.5 0.0 16.5 -0.8 17.4 -1.5 17.4 -2.2 16.4 -2.7 15.3 -3.4 15.2 -4.3 15.9 -5.2 16.6 -6.0 16.4 -6.3 15.2 -6.6 14.1 -7.2 13.8 -8.2 14.3 -9.4 14.7 -10.0 14.3 -10.0 13.1 -10.0 11.9 -10.5 11.5 -11.7 11.7 -12.9 11.8 -13.4 11.2 -13.1 10.0 -12.7 8.9 -13.1 8.4 -14.3 8.2 -15.5 8.1 -15.8 7.4 -15.2 6.3 -14.6 5.3 -14.8 4.7 -15.9 4.3 -17.0 3.8 -17.2 3.0 -16.4 2.2 -15.5 1.4 -15.5 0.7 -16.5 0.0 -17.4 -0.8 -17.4 -1.5 -16.4 -2.2 -15.3 -2.7 -15.2 -3.4 -15.9 -4.3 -16.6 -5.2 -16.4 -6.0 -15.2 -6.3 -14.1 -6.6 -13.8 -7.2 -14.3 -8.3 -14.7 -9.4 -14.3 -10.0 -13.1 -10.0 -11.9 -10.0 -11.5 -10.5 -11.7 -11.7 -11.8 -12.9 -11.2 -13.4 -10.0 -13.1 -8.9 -12.7 -8.4 -13.1 -8.3 -14.3 -8.1 -15.5 -7.4 -15.8 -6.3 -15.2 -5.3 -14.6 -4.7 -14.8 -4.3 -15.9 -3.8 -17.0 -3.0 -17.2 -2.2 -16.4 -1.4 -15.5 -0.7 -15.5 -0.0 -16.5 0.8 -17.4 1.5 -17.4 2.2 -16.4 2.7 -15.3 3.4 -15.2 4.3 -15.9 5.2 -16.6 6.0 -16.4 6.3 -15.2 6.6 -14.1 7.2 -13.8 8.2 -14.3 9.4 -14.7 10.0 -14.3 10.0 -13.1 10.0 -11.9 10.5 -11.5 11.7 -11.7 12.9 -11.8 13.4 -11.2 13.1 -10.0 12.7 -8.9 13.1 -8.4 14.3 -8.2 15.5 -8.1 15.8 -7.4 15.2 -6.3 14.6 -5.3 14.8 -4.7 15.9 -4.3 17.0 -3.8 17.2 -3.0 16.4 -2.2 15.5 -1.4 15.5 -0.7Z"/><!-- /guilloche:mark -->
         </svg>
-      </button>
+        <span class="brand-text"><span class="brand-name" data-zh="還款歷史與違約">Payment history &amp; default</span><span class="brand-course" data-zh="STAT 380 課程延伸研究">STAT 380 follow-up study</span></span>
+      </a>
+      <nav aria-label="Sections" data-zh-aria="章節">
+        <a href="#findings"><span class="no" aria-hidden="true">01</span><span data-zh="研究結果">Findings</span></a>
+        <a href="#threshold"><span class="no" aria-hidden="true">02</span><span data-zh="門檻比較">Thresholds</span></a>
+        <a href="#diagnostics"><span class="no" aria-hidden="true">03</span><span data-zh="模型診斷">Diagnostics</span></a>
+        <a href="#methods"><span class="no" aria-hidden="true">04</span><span data-zh="研究方法">Methods</span></a>
+      </nav>
+      <div class="tools needs-js">
+        <button id="lang" type="button"><span class="sr" id="lang-action">Switch language:</span> <span id="lang-name" lang="zh-Hant"><span class="full">繁體中文</span><span class="short">中文</span></span></button>
+        <button id="print" type="button" aria-label="Print report">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM16 11h2"/>
+          </svg>
+        </button>
+      </div>
     </div>
   </header>
   <main>
-    <section id="findings" class="wrap">
-      <div class="hero grid">
-        <div>
-          <div class="kicker"><i></i><span data-zh="信用風險研究　／　台灣，2005 年">Credit card default &nbsp; / &nbsp; Taiwan, 2005</span></div>
-          <h1 lang="en">What do <em>five more<br>months</em> tell us?</h1>
-          <h1 lang="zh-Hant">多看<em>五個月</em>，<br>能多知道什麼？</h1>
-          <p class="deck" data-zh="在同一批 6,000 個測試帳戶中，保留九月的信用額度、還款狀態、帳單與付款金額，再加入前五個月的紀錄，模型更能辨別下個月可能違約的帳戶。">We compared two forecasts of next-month default on the same 6,000 accounts. Both used September’s credit limit, repayment status, bill and payment. One also looked back to April.</p>
-          <div class="comparison">
-            <div><small data-zh="單月 AUC">One-month AUC</small><strong id="before"></strong></div>
-            <svg width="46" height="22" viewBox="0 0 46 22" aria-hidden="true"><path d="M0 11h44M34 1l10 10-10 10" stroke="currentColor" stroke-width="2" fill="none"/></svg>
-            <div><small data-zh="六個月 AUC">Six-month AUC</small><strong id="after"></strong></div>
-          </div>
-          <p class="gain" id="gain"></p>
-        </div>
-        <figure class="plot">
-          <div class="figure-header">
-            <span class="label" data-zh="圖 01　／　訓練集交叉驗證">Fig. 01 &nbsp; / &nbsp; Training set · 5 folds</span>
-            <span class="unit">ROC AUC</span>
-          </div>
-          <div id="cv-graph" class="graph"></div>
-          <div id="months" class="months" role="group"></div>
-          <div class="pick" aria-live="polite"><span id="cv-period"></span><b id="cv-value"></b></div>
-          <span id="cv-step"></span>
-          <figcaption data-zh="點選月份數，比較 24,000 個訓練帳戶的五折交叉驗證結果。圖中每個帳戶的預測都來自未使用該帳戶訓練的模型。">Select a window to compare five-fold predictions on 24,000 training accounts. These estimates are separate from the test results.</figcaption>
-        </figure>
+    <noscript>
+      <div class="wrap noscript">
+        <p><b>This study draws its figures and tables with JavaScript, which is turned off or unavailable here.</b> The headings and notes below still read; the figures, tables and two of the uncertainty notes need JavaScript. Main result: on 6,000 held-out accounts, ROC AUC rose from 0.7522 with the one-month snapshot to 0.7736 with the six-month history, a paired gain of +0.0214 (95% CI 0.0138–0.0289). The full results, tables and caveats are in the repository <a href="https://github.com/Louis93621/credit-default-prediction#readme">README</a>.</p>
+        <p lang="zh-Hant"><b>本研究以 JavaScript 繪製圖表與表格，但目前已停用或無法執行。</b>以下標題與說明仍可閱讀；圖表、表格與其中兩段不確定性說明需要 JavaScript。主要結果：在 6,000 個保留測試帳戶中，ROC AUC 從單月快照的 0.7522 提高到六個月歷史的 0.7736，配對差異 +0.0214（95% 信賴區間 0.0138–0.0289）。完整結果、表格與限制請見儲存庫的 <a href="https://github.com/Louis93621/credit-default-prediction#readme">README</a>。</p>
       </div>
-      <aside class="note">
-        <span class="label" data-zh="如何解讀">Reading the result</span>
-        <p data-zh="隨機配對一個違約與一個未違約帳戶，六個月模型將違約者排在較高風險的機率約為 77.4%，同分計一半。若只用九月的還款狀態，AUC 為 0.7198。直接從這個基準比較，會混入新增金額欄位的效果。">In a random pair of accounts with different outcomes, the six-month model ranks the one that defaulted higher about 77.4% of the time, counting ties as half. Using only September’s repayment code gives 0.7198 AUC. Comparing against that baseline would mix the value of older records with the value of adding amounts.</p>
-      </aside>
+    </noscript>
+    <section id="findings">
+      <div class="hero">
+        <div class="wrap hero-grid">
+          <div class="opener"><span class="no" aria-hidden="true">01</span><span data-zh="信用風險研究　·　台灣，2005 年">Credit card default · Taiwan, 2005</span></div>
+          <h1 lang="en">What do <em>five more months</em> tell&nbsp;us?</h1>
+          <h1 lang="zh-Hant">多看<em>五個月</em><span class="trim">，</span><br>能多知道什麼？</h1>
+          <p class="deck" data-zh="在同一批 6,000 個測試帳戶中，保留九月的信用額度、還款狀態、帳單與付款金額，再加入前五個月的紀錄，模型更能辨別下個月可能違約的帳戶。">We compared two forecasts of next-month default on the same 6,000 accounts. Both used September’s credit limit, repayment status, bill and payment. One also looked back to April.</p>
+        </div>
+      </div>
+      <div class="wrap">
+        <div class="certificate frame needs-js" role="group" aria-labelledby="cert-title">
+          <svg class="rosette" viewBox="-200 -200 400 400" aria-hidden="true" focusable="false">
+            <!-- guilloche:rosette --><defs><path id="r-web" pathLength="1" d="M187.2 0.0L183.4 -5.1 172.2 -9.4 154.0 -12.1 129.9 -12.4 100.8 -9.9 68.3 -4.4 33.7 4.3 -1.2 15.8 -35.0 29.7 -66.2 45.3 -93.4 61.7 -115.7 77.9 -132.1 92.8 -142.3 105.4 -146.1 114.5 -143.7 119.3 -135.6 119.0 -122.6 113.3 -105.6 102.0 -85.8 85.1 -64.4 63.2 -42.7 36.9 -21.7 7.4 -2.6 -24.1 13.8 -56.3 26.9 -87.6 36.4 -116.5 42.1 -141.7 44.2 -161.7 43.2 -175.6 39.6 -182.6 34.2 -182.2 27.8 -174.3 21.4 -159.2 15.7 -137.5 11.6 -110.0 9.7 -78.1 10.3 -43.2 13.6 -6.7 19.6 29.6 27.9 64.1 38.1 95.4 49.3 122.0 60.6 143.1 71.3 157.7 80.2 165.4 86.3 166.1 89.0 160.1 87.4 147.9 81.2 130.4 70.2 108.6 54.4 83.8 34.3 57.4 10.7 30.8 -15.7 5.1 -43.7 -18.4 -71.8 -38.7 -98.9 -55.2 -123.4 -67.3 -144.0 -74.8 -159.6 -77.9 -169.1 -76.9 -172.0 -72.5 -167.7 -65.3 -156.4 -56.3 -138.2 -46.4 -113.8 -36.6 -84.3 -27.8 -50.9 -20.6 -15.0 -15.7 21.8 -13.4 57.8 -13.7 91.5 -16.5 121.4 -21.5 146.1 -28.1 164.6 -35.4 176.2 -42.7 180.4 -49.1 177.2 -53.6 167.0 -55.5 150.3 -54.1 128.2 -49.0 101.8 -39.8 72.5 -26.7 41.7 -9.9 10.9 9.9 -18.4 32.0 -45.1 55.3 -68.1 78.7 -86.4 100.8 -99.6 120.5 -107.4 136.4 -110.0 147.6 -107.6 153.2 -100.8 152.5 -90.6 145.2 -77.8 131.3 -63.5 111.3 -48.8 85.7 -34.6 55.5 -21.9 22.1 -11.4 -13.2 -3.5 -48.8 1.5 -83.1 3.5 -114.5 2.9 -141.6 0.0 -163.1 -4.4 -178.0 -9.7 -185.7 -15.0 -185.9 -19.4 -178.5 -22.0 -164.0 -22.3 -143.0 -19.7 -116.7 -13.8 -86.3 -4.6 -53.2 7.6 -19.1 22.6 14.6 39.5 46.4 57.6 74.8 75.7 98.8 92.9 117.5 107.8 130.3 119.4 136.9 126.8 137.5 129.1 132.3 125.9 122.2 116.7 107.9 101.7 90.5 81.2 71.2 55.9 51.2 26.7 31.7 -5.2 13.5 -38.3 -2.3 -71.3 -15.1 -102.5 -24.6 -130.4 -30.5 -153.7 -33.1 -171.2 -32.5 -182.0 -29.6 -185.5 -24.8 -181.4 -19.1 -169.9 -13.4 -151.4 -8.5 -126.8 -5.1 -97.1 -3.9 -63.7 -5.3 -28.1 -9.5 8.0 -16.5 43.2 -26.0 75.8 -37.4 104.4 -50.1 127.9 -63.1 145.4 -75.5 156.4 -86.3 160.5 -94.4 157.9 -99.0 149.1 -99.2 134.7 -94.7 115.8 -85.1 93.5 -70.4 69.2 -51.0 44.0 -27.5 19.4 -0.8 -3.5 28.1 -23.8 57.7 -40.6 86.8 -53.4 113.8 -61.9 137.4 -66.2 156.3 -66.6 169.5 -63.5 176.0 -57.8 175.4 -50.2 167.5 -41.7 152.5 -33.2 130.9 -25.6 103.6 -19.6 71.7 -15.7 36.7 -14.4 0.0 -15.7 -36.7 -19.6 -71.7 -25.6 -103.6 -33.2 -130.9 -41.7 -152.5 -50.2 -167.5 -57.8 -175.4 -63.5 -176.0 -66.6 -169.5 -66.2 -156.3 -61.9 -137.4 -53.4 -113.8 -40.6 -86.8 -23.8 -57.7 -3.5 -28.1 19.4 0.8 44.0 27.5 69.2 51.0 93.5 70.4 115.8 85.1 134.7 94.7 149.1 99.2 157.9 99.0 160.5 94.4 156.4 86.3 145.4 75.5 127.9 63.1 104.4 50.1 75.8 37.4 43.2 26.0 8.0 16.5 -28.1 9.5 -63.7 5.3 -97.1 3.9 -126.8 5.1 -151.4 8.5 -169.9 13.4 -181.4 19.1 -185.5 24.8 -182.0 29.6 -171.2 32.5 -153.7 33.1 -130.4 30.5 -102.5 24.6 -71.3 15.1 -38.3 2.3 -5.2 -13.5 26.7 -31.7 55.9 -51.2 81.2 -71.2 101.7 -90.5 116.7 -107.9 125.9 -122.2 129.1 -132.3 126.8 -137.5 119.4 -136.9 107.8 -130.3 92.9 -117.5 75.7 -98.8 57.6 -74.8 39.5 -46.4 22.6 -14.6 7.6 19.1 -4.6 53.2 -13.8 86.3 -19.7 116.7 -22.3 143.0 -22.0 164.0 -19.4 178.5 -15.0 185.9 -9.7 185.7 -4.4 178.0 0.0 163.1 2.9 141.6 3.5 114.5 1.5 83.1 -3.5 48.8 -11.4 13.2 -21.9 -22.1 -34.6 -55.5 -48.8 -85.7 -63.5 -111.3 -77.8 -131.3 -90.6 -145.2 -100.8 -152.5 -107.6 -153.2 -110.0 -147.6 -107.4 -136.4 -99.6 -120.5 -86.4 -100.8 -68.1 -78.7 -45.1 -55.3 -18.4 -32.0 10.9 -9.9 41.7 9.9 72.5 26.7 101.8 39.8 128.2 49.0 150.3 54.1 167.0 55.5 177.2 53.6 180.4 49.1 176.2 42.7 164.6 35.4 146.1 28.1 121.4 21.5 91.5 16.5 57.8 13.7 21.8 13.4 -15.0 15.7 -50.9 20.6 -84.3 27.8 -113.8 36.6 -138.2 46.4 -156.4 56.3 -167.7 65.3 -172.0 72.5 -169.1 76.9 -159.6 77.9 -144.0 74.8 -123.4 67.3 -98.9 55.2 -71.8 38.7 -43.7 18.4 -15.7 -5.1 10.7 -30.8 34.3 -57.4 54.4 -83.8 70.2 -108.6 81.2 -130.4 87.4 -147.9 89.0 -160.1 86.3 -166.1 80.2 -165.4 71.3 -157.7 60.6 -143.1 49.3 -122.0 38.1 -95.4 27.9 -64.1 19.6 -29.6 13.6 6.7 10.3 43.2 9.7 78.1 11.6 110.0 15.7 137.5 21.4 159.2 27.8 174.3 34.2 182.2 39.6 182.6 43.2 175.6 44.2 161.7 42.1 141.7 36.4 116.5 26.9 87.6 13.8 56.3 -2.6 24.1 -21.7 -7.4 -42.7 -36.9 -64.4 -63.2 -85.8 -85.1 -105.6 -102.0 -122.6 -113.3 -135.6 -119.0 -143.7 -119.3 -146.1 -114.5 -142.3 -105.4 -132.1 -92.8 -115.7 -77.9 -93.4 -61.7 -66.2 -45.3 -35.0 -29.7 -1.2 -15.8 33.7 -4.3 68.3 4.4 100.8 9.9 129.9 12.4 154.0 12.1 172.2 9.4 183.4 5.1Z"/><path id="r-rope" pathLength="1" d="M176.0 0.0L181.6 2.4 183.9 4.8 181.5 7.1 175.8 9.2 170.0 11.1 167.5 13.2 169.6 15.6 175.0 18.4 180.4 21.4 182.4 24.0 179.8 26.1 173.8 27.5 167.9 28.8 165.2 30.6 167.1 33.2 172.2 36.6 177.2 40.1 178.9 43.0 176.1 44.7 170.0 45.6 163.9 46.2 161.1 47.7 162.7 50.5 167.4 54.4 172.0 58.4 173.4 61.4 170.4 62.9 164.3 63.1 158.2 63.1 155.2 64.3 156.5 67.2 160.8 71.6 165.0 76.1 166.1 79.2 162.9 80.3 156.8 79.9 150.8 79.3 147.6 80.2 148.6 83.2 152.4 88.0 156.1 92.9 156.9 96.1 153.6 96.9 147.6 95.9 141.6 94.6 138.5 95.2 139.1 98.3 142.4 103.5 145.6 108.7 146.0 112.0 142.7 112.5 136.8 110.8 131.0 108.9 127.7 109.1 128.1 112.3 130.8 117.8 133.4 123.3 133.5 126.7 130.1 126.8 124.5 124.5 118.9 122.0 115.6 121.9 115.6 125.1 117.8 130.8 119.8 136.6 119.5 139.9 116.2 139.7 110.8 136.8 105.5 133.8 102.3 133.3 101.9 136.5 103.5 142.4 104.8 148.3 104.2 151.6 100.9 151.0 95.9 147.6 90.9 144.1 87.8 143.2 87.1 146.4 88.0 152.4 88.8 158.5 87.8 161.7 84.6 160.8 79.9 156.8 75.3 152.8 72.3 151.6 71.3 154.7 71.6 160.8 71.7 166.9 70.4 170.0 67.3 168.7 63.1 164.3 59.0 159.8 56.1 158.4 54.8 161.3 54.4 167.4 53.9 173.5 52.3 176.4 49.3 174.8 45.6 170.0 41.9 165.1 39.2 163.4 37.6 166.1 36.6 172.2 35.4 178.2 33.5 180.9 30.8 179.0 27.5 173.8 24.4 168.6 21.9 166.6 20.0 169.2 18.4 175.0 16.6 180.9 14.4 183.4 11.9 181.3 9.2 175.8 6.7 170.2 4.4 167.9 2.2 170.3 0.0 176.0 -2.4 181.6 -4.8 183.9 -7.1 181.5 -9.2 175.8 -11.1 170.0 -13.2 167.5 -15.6 169.6 -18.4 175.0 -21.4 180.4 -24.0 182.4 -26.1 179.8 -27.5 173.8 -28.8 167.9 -30.6 165.2 -33.2 167.1 -36.6 172.2 -40.1 177.2 -43.0 178.9 -44.7 176.1 -45.6 170.0 -46.2 163.9 -47.7 161.1 -50.5 162.7 -54.4 167.4 -58.4 172.0 -61.4 173.4 -62.9 170.4 -63.1 164.3 -63.1 158.2 -64.3 155.2 -67.2 156.5 -71.6 160.8 -76.1 165.0 -79.2 166.1 -80.3 162.9 -79.9 156.8 -79.3 150.8 -80.2 147.6 -83.2 148.6 -88.0 152.4 -92.9 156.1 -96.1 156.9 -96.9 153.6 -95.9 147.6 -94.6 141.6 -95.2 138.5 -98.3 139.1 -103.5 142.4 -108.7 145.6 -112.0 146.0 -112.5 142.7 -110.8 136.8 -108.9 131.0 -109.1 127.7 -112.3 128.1 -117.8 130.8 -123.3 133.4 -126.7 133.5 -126.8 130.1 -124.5 124.5 -122.0 118.9 -121.9 115.6 -125.1 115.6 -130.8 117.8 -136.6 119.8 -139.9 119.5 -139.7 116.2 -136.8 110.8 -133.8 105.5 -133.3 102.3 -136.5 101.9 -142.4 103.5 -148.3 104.8 -151.6 104.2 -151.0 100.9 -147.6 95.9 -144.1 90.9 -143.2 87.8 -146.4 87.1 -152.4 88.0 -158.5 88.8 -161.7 87.8 -160.8 84.6 -156.8 79.9 -152.8 75.3 -151.6 72.3 -154.7 71.3 -160.8 71.6 -166.9 71.7 -170.0 70.4 -168.7 67.3 -164.3 63.1 -159.8 59.0 -158.4 56.1 -161.3 54.8 -167.4 54.4 -173.5 53.9 -176.4 52.3 -174.8 49.3 -170.0 45.6 -165.1 41.9 -163.4 39.2 -166.1 37.6 -172.2 36.6 -178.2 35.4 -180.9 33.5 -179.0 30.8 -173.8 27.5 -168.6 24.4 -166.6 21.9 -169.2 20.0 -175.0 18.4 -180.9 16.6 -183.4 14.4 -181.3 11.9 -175.8 9.2 -170.2 6.7 -167.9 4.4 -170.3 2.2 -176.0 0.0 -181.6 -2.4 -183.9 -4.8 -181.5 -7.1 -175.8 -9.2 -170.0 -11.1 -167.5 -13.2 -169.6 -15.6 -175.0 -18.4 -180.4 -21.4 -182.4 -24.0 -179.8 -26.1 -173.8 -27.5 -167.9 -28.8 -165.2 -30.6 -167.1 -33.2 -172.2 -36.6 -177.2 -40.1 -178.9 -43.0 -176.1 -44.7 -170.0 -45.6 -163.9 -46.2 -161.1 -47.7 -162.7 -50.5 -167.4 -54.4 -172.0 -58.4 -173.4 -61.4 -170.4 -62.9 -164.3 -63.1 -158.2 -63.1 -155.2 -64.3 -156.5 -67.2 -160.8 -71.6 -165.0 -76.1 -166.1 -79.2 -162.9 -80.3 -156.8 -79.9 -150.8 -79.3 -147.6 -80.2 -148.6 -83.2 -152.4 -88.0 -156.1 -92.9 -156.9 -96.1 -153.6 -96.9 -147.6 -95.9 -141.6 -94.6 -138.5 -95.2 -139.1 -98.3 -142.4 -103.5 -145.6 -108.7 -146.0 -112.0 -142.7 -112.5 -136.8 -110.8 -131.0 -108.9 -127.7 -109.1 -128.1 -112.3 -130.8 -117.8 -133.4 -123.3 -133.5 -126.7 -130.1 -126.8 -124.5 -124.5 -118.9 -122.0 -115.6 -121.9 -115.6 -125.1 -117.8 -130.8 -119.8 -136.6 -119.5 -139.9 -116.2 -139.7 -110.8 -136.8 -105.5 -133.8 -102.3 -133.3 -101.9 -136.5 -103.5 -142.4 -104.8 -148.3 -104.2 -151.6 -100.9 -151.0 -95.9 -147.6 -90.9 -144.1 -87.8 -143.2 -87.1 -146.4 -88.0 -152.4 -88.8 -158.5 -87.8 -161.7 -84.6 -160.8 -79.9 -156.8 -75.3 -152.8 -72.3 -151.6 -71.3 -154.7 -71.6 -160.8 -71.7 -166.9 -70.4 -170.0 -67.3 -168.7 -63.1 -164.3 -59.0 -159.8 -56.1 -158.4 -54.8 -161.3 -54.4 -167.4 -53.9 -173.5 -52.3 -176.4 -49.3 -174.8 -45.6 -170.0 -41.9 -165.1 -39.2 -163.4 -37.6 -166.1 -36.6 -172.2 -35.4 -178.2 -33.5 -180.9 -30.8 -179.0 -27.5 -173.8 -24.4 -168.6 -21.9 -166.6 -20.0 -169.2 -18.4 -175.0 -16.6 -180.9 -14.4 -183.4 -11.9 -181.3 -9.2 -175.8 -6.7 -170.2 -4.4 -167.9 -2.2 -170.3 -0.0 -176.0 2.4 -181.6 4.8 -183.9 7.1 -181.5 9.2 -175.8 11.1 -170.0 13.2 -167.5 15.6 -169.6 18.4 -175.0 21.4 -180.4 24.0 -182.4 26.1 -179.8 27.5 -173.8 28.8 -167.9 30.6 -165.2 33.2 -167.1 36.6 -172.2 40.1 -177.2 43.0 -178.9 44.7 -176.1 45.6 -170.0 46.2 -163.9 47.7 -161.1 50.5 -162.7 54.4 -167.4 58.4 -172.0 61.4 -173.4 62.9 -170.4 63.1 -164.3 63.1 -158.2 64.3 -155.2 67.2 -156.5 71.6 -160.8 76.1 -165.0 79.2 -166.1 80.3 -162.9 79.9 -156.8 79.3 -150.8 80.2 -147.6 83.2 -148.6 88.0 -152.4 92.9 -156.1 96.1 -156.9 96.9 -153.6 95.9 -147.6 94.6 -141.6 95.2 -138.5 98.3 -139.1 103.5 -142.4 108.7 -145.6 112.0 -146.0 112.5 -142.7 110.8 -136.8 108.9 -131.0 109.1 -127.7 112.3 -128.1 117.8 -130.8 123.3 -133.4 126.7 -133.5 126.8 -130.1 124.5 -124.5 122.0 -118.9 121.9 -115.6 125.1 -115.6 130.8 -117.8 136.6 -119.8 139.9 -119.5 139.7 -116.2 136.8 -110.8 133.8 -105.5 133.3 -102.3 136.5 -101.9 142.4 -103.5 148.3 -104.8 151.6 -104.2 151.0 -100.9 147.6 -95.9 144.1 -90.9 143.2 -87.8 146.4 -87.1 152.4 -88.0 158.5 -88.8 161.7 -87.8 160.8 -84.6 156.8 -79.9 152.8 -75.3 151.6 -72.3 154.7 -71.3 160.8 -71.6 166.9 -71.7 170.0 -70.4 168.7 -67.3 164.3 -63.1 159.8 -59.0 158.4 -56.1 161.3 -54.8 167.4 -54.4 173.5 -53.9 176.4 -52.3 174.8 -49.3 170.0 -45.6 165.1 -41.9 163.4 -39.2 166.1 -37.6 172.2 -36.6 178.2 -35.4 180.9 -33.5 179.0 -30.8 173.8 -27.5 168.6 -24.4 166.6 -21.9 169.2 -20.0 175.0 -18.4 180.9 -16.6 183.4 -14.4 181.3 -11.9 175.8 -9.2 170.2 -6.7 167.9 -4.4 170.3 -2.2Z"/><path id="r-core" pathLength="1" d="M48.0 0.0L52.2 1.4 53.9 2.8 52.1 4.1 47.7 5.0 43.4 5.7 41.5 6.6 43.0 8.0 47.0 10.0 50.8 12.2 52.2 14.0 50.1 14.8 45.7 14.8 41.2 14.6 39.2 15.1 40.4 16.7 43.9 19.5 47.2 22.5 48.1 24.5 45.9 24.9 41.6 24.0 37.3 22.9 35.2 22.9 36.1 24.8 38.8 28.2 41.4 31.8 42.0 34.0 39.7 33.9 35.7 32.1 31.7 30.1 29.7 29.7 30.1 31.7 32.1 35.7 33.9 39.7 34.0 42.0 31.8 41.4 28.2 38.8 24.8 36.1 22.9 35.2 22.9 37.3 24.0 41.6 24.9 45.9 24.5 48.1 22.5 47.2 19.5 43.9 16.7 40.4 15.1 39.2 14.6 41.2 14.8 45.7 14.8 50.1 14.0 52.2 12.2 50.8 10.0 47.0 8.0 43.0 6.6 41.5 5.7 43.4 5.0 47.7 4.1 52.1 2.8 53.9 1.4 52.2 0.0 48.0 -1.1 43.7 -2.2 41.9 -3.4 43.6 -5.0 47.7 -6.8 51.8 -8.4 53.3 -9.5 51.4 -10.0 47.0 -10.2 42.5 -10.9 40.6 -12.4 42.0 -14.8 45.7 -17.4 49.2 -19.4 50.4 -20.0 48.3 -19.5 43.9 -18.8 39.5 -19.1 37.4 -20.9 38.5 -24.0 41.6 -27.3 44.5 -29.4 45.3 -29.6 43.1 -28.2 38.8 -26.6 34.7 -26.4 32.6 -28.4 33.3 -32.1 35.7 -36.0 37.9 -38.2 38.2 -37.9 36.0 -35.7 32.1 -33.3 28.4 -32.6 26.4 -34.7 26.6 -38.8 28.2 -43.1 29.6 -45.3 29.4 -44.5 27.3 -41.6 24.0 -38.5 20.9 -37.4 19.1 -39.5 18.8 -43.9 19.5 -48.3 20.0 -50.4 19.4 -49.2 17.4 -45.7 14.8 -42.0 12.4 -40.6 10.9 -42.5 10.2 -47.0 10.0 -51.4 9.5 -53.3 8.4 -51.8 6.8 -47.7 5.0 -43.6 3.4 -41.9 2.2 -43.7 1.1 -48.0 0.0 -52.2 -1.4 -53.9 -2.8 -52.1 -4.1 -47.7 -5.0 -43.4 -5.7 -41.5 -6.6 -43.0 -8.0 -47.0 -10.0 -50.8 -12.2 -52.2 -14.0 -50.1 -14.8 -45.7 -14.8 -41.2 -14.6 -39.2 -15.1 -40.4 -16.7 -43.9 -19.5 -47.2 -22.5 -48.1 -24.5 -45.9 -24.9 -41.6 -24.0 -37.3 -22.9 -35.2 -22.9 -36.1 -24.8 -38.8 -28.2 -41.4 -31.8 -42.0 -34.0 -39.7 -33.9 -35.7 -32.1 -31.7 -30.1 -29.7 -29.7 -30.1 -31.7 -32.1 -35.7 -33.9 -39.7 -34.0 -42.0 -31.8 -41.4 -28.2 -38.8 -24.8 -36.1 -22.9 -35.2 -22.9 -37.3 -24.0 -41.6 -24.9 -45.9 -24.5 -48.1 -22.5 -47.2 -19.5 -43.9 -16.7 -40.4 -15.1 -39.2 -14.6 -41.2 -14.8 -45.7 -14.8 -50.1 -14.0 -52.2 -12.2 -50.8 -10.0 -47.0 -8.0 -43.0 -6.6 -41.5 -5.7 -43.4 -5.0 -47.7 -4.1 -52.1 -2.8 -53.9 -1.4 -52.2 -0.0 -48.0 1.1 -43.7 2.2 -41.9 3.4 -43.6 5.0 -47.7 6.8 -51.8 8.4 -53.3 9.5 -51.4 10.0 -47.0 10.2 -42.5 10.9 -40.6 12.4 -42.0 14.8 -45.7 17.4 -49.2 19.4 -50.4 20.0 -48.3 19.5 -43.9 18.8 -39.5 19.1 -37.4 20.9 -38.5 24.0 -41.6 27.3 -44.5 29.4 -45.3 29.6 -43.1 28.2 -38.8 26.6 -34.7 26.4 -32.6 28.4 -33.3 32.1 -35.7 36.0 -37.9 38.2 -38.2 37.9 -36.0 35.7 -32.1 33.3 -28.4 32.6 -26.4 34.7 -26.6 38.8 -28.2 43.1 -29.6 45.3 -29.4 44.5 -27.3 41.6 -24.0 38.5 -20.9 37.4 -19.1 39.5 -18.8 43.9 -19.5 48.3 -20.0 50.4 -19.4 49.2 -17.4 45.7 -14.8 42.0 -12.4 40.6 -10.9 42.5 -10.2 47.0 -10.0 51.4 -9.5 53.3 -8.4 51.8 -6.8 47.7 -5.0 43.6 -3.4 41.9 -2.2 43.7 -1.1Z"/></defs><g class="web"><use href="#r-web" transform="rotate(0.000)"/><use href="#r-web" transform="rotate(5.217)"/><use href="#r-web" transform="rotate(10.435)"/></g><g class="rope"><use href="#r-rope" transform="rotate(0.000) scale(1.000)"/><use href="#r-rope" transform="rotate(0.857) scale(0.989)"/><use href="#r-rope" transform="rotate(1.714) scale(0.978)"/><use href="#r-rope" transform="rotate(2.571) scale(0.967)"/><use href="#r-rope" transform="rotate(3.429) scale(0.956)"/><use href="#r-rope" transform="rotate(4.286) scale(0.945)"/><use href="#r-rope" transform="rotate(5.143) scale(0.934)"/></g><g class="core"><use href="#r-core" transform="rotate(0.000) scale(1.000)"/><use href="#r-core" transform="rotate(2.400) scale(0.970)"/><use href="#r-core" transform="rotate(4.800) scale(0.940)"/><use href="#r-core" transform="rotate(7.200) scale(0.910)"/><use href="#r-core" transform="rotate(9.600) scale(0.880)"/></g><circle r="194"/><circle r="198"/><circle r="22"/><!-- /guilloche:rosette -->
+          </svg>
+          <div class="cert-head">
+            <h2 class="cert-title" id="cert-title" data-zh="主要結果　·　保留測試集的 ROC AUC">Main result · ROC AUC on the held-out test set</h2>
+            <p class="serial" id="serial" aria-hidden="true"></p>
+          </div>
+          <div class="denoms">
+            <div class="denom cartouche snapshot">
+              <span class="denom-label"><svg class="key-mark" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="1.5" y="1.5" width="9" height="9"/></svg><span data-zh="單月快照">One-month snapshot</span></span>
+              <span class="denom-span" data-zh="僅用九月紀錄">September records only</span>
+              <strong id="before"></strong>
+            </div>
+            <svg class="strike" width="64" height="24" viewBox="0 0 64 24" aria-hidden="true"><path d="M2 12h58M50 3l10 9-10 9"/><path d="M2 8.5h44M2 15.5h44" class="thin"/></svg>
+            <div class="denom cartouche history">
+              <span class="denom-label"><svg class="key-mark" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.8"/></svg><span data-zh="六個月歷史">Six-month history</span></span>
+              <span class="denom-span" data-zh="四月至九月紀錄">April–September records</span>
+              <strong id="after"></strong>
+            </div>
+          </div>
+          <p class="microtext" id="microtext" aria-hidden="true"></p>
+          <p class="gain-strip"><span class="gain-label" data-zh="配對差異">Paired gain</span><span id="gain"></span></p>
+        </div>
+        <aside class="note">
+          <span class="label" data-zh="如何解讀">Reading the result</span>
+          <p data-zh="隨機配對一個違約與一個未違約帳戶，六個月歷史模型將違約者排在較高風險的機率約為 77.4%，同分計一半。若只用九月的還款狀態，AUC 為 0.7198。直接從這個基準比較，會混入新增金額欄位的效果。">In a random pair of accounts with different outcomes, the six-month history ranks the one that defaulted higher about 77.4% of the time, counting ties as half. Using only September’s repayment code gives 0.7198 AUC. Comparing against that baseline would mix the value of older records with the value of adding amounts.</p>
+        </aside>
+        <div class="window grid">
+          <div class="window-text">
+            <div class="fig-no"><span class="no" aria-hidden="true" data-zh="圖 01">Fig. 01</span><span data-zh="另一項估計　·　訓練集">A separate estimate · training set</span></div>
+            <h2 id="window-title" data-zh="需要&#8203;多少個月的紀錄？">How much history is enough?</h2>
+            <p class="separate" data-zh="這張圖是另一項估計：在 24,000 個訓練帳戶上做五折交叉驗證，沒有使用上方的 6,000 個測試帳戶，所以數值與主要結果不同，兩者不應直接相比。">This chart is a separate estimate: five-fold cross-validation on the 24,000 training accounts. It does not use the 6,000 held-out accounts above, so its values differ from the main result and the two should not be compared directly.</p>
+            <div class="segmented needs-js">
+              <span class="control-label" id="months-label" data-zh="歷史月份數">Months of history</span>
+              <div id="months" class="months" role="group" aria-labelledby="months-label"></div>
+            </div>
+            <div class="pick needs-js" aria-live="polite"><span id="cv-period"></span><span class="pick-value"><span class="pick-unit" data-zh="交叉驗證 AUC">Cross-validated AUC</span> <b id="cv-value"></b></span></div>
+            <span id="cv-step" class="needs-js"></span>
+          </div>
+          <figure class="plot cv needs-js">
+            <div class="figure-header">
+              <span class="label" data-zh="訓練帳戶的五折交叉驗證">Five-fold cross-validation · training accounts</span>
+              <span class="unit">ROC AUC</span>
+            </div>
+            <div id="cv-graph" class="graph"></div>
+            <p class="axis-note" id="axis-note"></p>
+            <figcaption data-zh="點選月份數，比較 24,000 個訓練帳戶的五折交叉驗證結果。圖中每個帳戶的預測都來自未使用該帳戶訓練的模型。">Select a window to compare five-fold predictions on 24,000 training accounts. These estimates are separate from the test results.</figcaption>
+          </figure>
+        </div>
+      </div>
     </section>
-    <section id="threshold">
+    <section id="threshold" aria-labelledby="threshold-title">
       <div class="wrap grid">
-        <div>
-          <div class="kicker" data-zh="02　／　門檻比較">02 &nbsp; / &nbsp; Thresholds</div>
-          <h2 data-zh="多找出多少違約帳戶？">How many defaults would we catch?</h2>
+        <div class="threshold-text">
+          <div class="opener"><span class="no" aria-hidden="true">02</span><span data-zh="門檻比較">Thresholds</span></div>
+          <h2 id="threshold-title" data-zh="多找出多少違約帳戶？">How many defaults would we catch?</h2>
           <p data-zh="當預測機率達到門檻時，就標記該帳戶。拖動滑桿，觀察同一門檻下兩個模型的差異。">Flag an account when its predicted risk reaches the cutoff. Move the slider to compare both models at the same threshold.</p>
-          <div class="range-title"><label for="cutoff" data-zh="預測機率門檻">Probability cutoff</label><output id="pct" for="cutoff"></output></div>
-          <input type="range" min="0" max="100" step="1" value="25" id="cutoff">
-          <div id="presets">
-            <button type="button" data-set="0">0%</button>
-            <button type="button" data-set="25">25%</button>
-            <button type="button" data-set="50">50%</button>
-            <button type="button" data-set="75">75%</button>
-            <button type="button" data-set="100">100%</button>
+          <div class="slider needs-js">
+            <div class="range-title"><label for="cutoff" data-zh="預測機率門檻">Probability cutoff</label><output id="pct" for="cutoff"></output></div>
+            <input type="range" min="0" max="100" step="1" value="25" id="cutoff">
+            <div class="ruler" aria-hidden="true"><span>0</span><span>50</span><span>100</span></div>
+            <div class="presets">
+              <span class="control-label" id="presets-label" data-zh="快速設定">Quick set</span>
+              <div id="presets" role="group" aria-labelledby="presets-label">
+                <button type="button" data-set="0">0%</button>
+                <button type="button" data-set="25">25%</button>
+                <button type="button" data-set="50">50%</button>
+                <button type="button" data-set="75">75%</button>
+                <button type="button" data-set="100">100%</button>
+              </div>
+            </div>
           </div>
         </div>
-        <div class="counts">
+        <div class="counts frame needs-js">
           <div class="figure-header">
-            <span class="label" data-zh="測試集　／　6,000 個帳戶">Test set &nbsp; / &nbsp; 6,000 accounts</span>
-            <span id="current"></span>
+            <span class="label" data-zh="測試集　·　6,000 個帳戶">Test set · 6,000 accounts</span>
+            <span id="current" class="needs-js"></span>
           </div>
-          <table>
-            <thead><tr><th scope="col" data-zh="結果">Outcome</th><th scope="col" data-zh="單月">1 month</th><th scope="col" data-zh="六個月">6 months</th><th scope="col" data-zh="差額">Change</th></tr></thead>
+          <table class="stack-narrow needs-js">
+            <thead><tr><th scope="col" data-zh="結果">Outcome</th><th scope="col"><svg class="key-mark snapshot" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="1.5" y="1.5" width="9" height="9"/></svg><span data-zh="單月快照">One-month snapshot</span></th><th scope="col"><svg class="key-mark history" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.8"/></svg><span data-zh="六個月歷史">Six-month history</span></th><th scope="col" data-zh="差額">Change</th></tr></thead>
             <tbody id="counts"></tbody>
           </table>
-          <p id="tradeoff" aria-live="polite"></p>
+          <p id="tradeoff" class="needs-js"></p>
+          <p class="sr" id="announce" aria-live="polite"></p>
+          <small class="change-key needs-js" data-zh="差額為六個月歷史減單月快照。「較佳」代表多找出違約或少了誤報與漏報；「較差」則相反。">Change is six-month history minus one-month snapshot. “Better” means more defaults found or fewer false alerts and misses; “worse” means the opposite.</small>
           <small data-zh="門檻僅供比較。決定採用何種門檻需要考慮漏報與誤報的成本。若未標記任何帳戶，精確率以「—」表示。">Illustrative cutoffs only. A choice depends on the costs of misses and false alerts. A dash indicates no flags and undefined precision.</small>
         </div>
       </div>
     </section>
-    <section id="diagnostics" class="wrap">
-      <div class="kicker" data-zh="03　／　模型診斷">03 &nbsp; / &nbsp; Diagnostics</div>
-      <h2 data-zh="風險排序與機率準確度">Risk ranking and probability error</h2>
+    <section id="diagnostics" class="wrap" aria-labelledby="diagnostics-title">
+      <div class="opener"><span class="no" aria-hidden="true">03</span><span data-zh="模型診斷">Diagnostics</span></div>
+      <h2 id="diagnostics-title" data-zh="風險排序與機率準確度">Risk ranking and probability error</h2>
       <p class="intro" data-zh="同一測試集上的五種預測。ROC AUC 和平均精確率（AP）越高越好，Brier 分數與對數損失越低越好。">Five estimates on the same test set. Higher ROC AUC and average precision (AP) indicate better ranking. Lower Brier scores and log loss indicate smaller probability errors.</p>
-      <table class="models">
+      <p class="key needs-js"><svg class="key-mark snapshot" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="1.5" y="1.5" width="9" height="9"/></svg><svg class="key-mark history" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.8"/></svg><span data-zh="標記的兩列是本研究比較的模型。">Marked rows are the two models this study compares.</span></p>
+      <table class="models stack-narrow needs-js">
         <thead><tr><th scope="col" data-zh="模型">Model</th><th scope="col">AUC ↑</th><th scope="col">AP ↑</th><th scope="col">Brier ↓</th><th scope="col" data-zh="對數損失 ↓">Log loss ↓</th></tr></thead>
         <tbody id="scores"></tbody>
       </table>
-      <p class="caption" data-zh="延伸模型加入八項衍生特徵，屬於探索性分析。雖然它在測試集上的 AUC 較高，但在訓練集交叉驗證中的 AP 比六個月模型低。">The exploratory model adds eight derived features. It has a higher test AUC, but its cross-validated AP on training accounts falls below the six-month model’s.</p>
+      <p class="caption" data-zh="探索延伸模型加入八項衍生特徵，屬於探索性分析。雖然它在測試集上的 AUC 較高，但在訓練集交叉驗證中的 AP 比六個月歷史模型低。">The exploratory extension adds eight derived features. It has a higher test AUC, but its cross-validated AP on training accounts falls below the six-month history’s.</p>
       <div class="grid calibration">
-        <div>
+        <div class="calibration-text">
           <h3 data-zh="預測機率符合實際比例嗎？">Do the probabilities line up?</h3>
-          <p data-zh="每個點代表一組預測機率相近的帳戶。點落在對角線上方，代表該組的實際違約率高於模型預測。垂直線是 Wilson 95% 信賴區間。">Each dot represents accounts with similar predicted risk. Above the diagonal, more defaults occurred than predicted. Vertical lines show 95% Wilson intervals.</p>
-          <label for="cal-model" class="label" data-zh="選擇模型">Select model</label>
-          <select id="cal-model">
-            <option value="recent" data-zh="最近還款狀態">Latest status</option>
-            <option value="snapshot" data-zh="單月">One month</option>
-            <option value="history" selected data-zh="六個月">Six months</option>
-            <option value="extended" data-zh="延伸模型">Exploratory</option>
-          </select>
-          <div class="stats">
-            <div><small data-zh="預測平均">Mean forecast</small><strong id="forecast"></strong></div>
-            <div><small data-zh="實際違約率">Observed</small><strong id="observed"></strong></div>
-            <div><small data-zh="校準斜率">Slope</small><strong id="slope"></strong></div>
+          <p data-zh="每個點代表一組預測機率相近的帳戶，點的面積與該組帳戶數成正比。點落在對角線上方，代表該組的實際違約率高於模型預測。垂直線是 Wilson 95% 信賴區間。">Each dot represents accounts with similar predicted risk, and its area grows with the number of accounts in the band. Above the diagonal, more defaults occurred than predicted. Vertical lines show 95% Wilson intervals.</p>
+          <div class="needs-js">
+            <label for="cal-model" class="control-label" data-zh="選擇模型">Select model</label>
+            <div class="select"><select id="cal-model">
+              <option value="recent" data-zh="僅還款狀態">Status only</option>
+              <option value="snapshot" data-zh="單月快照">One-month snapshot</option>
+              <option value="history" selected data-zh="六個月歷史">Six-month history</option>
+              <option value="extended" data-zh="探索延伸模型">Exploratory extension</option>
+            </select></div>
+            <div class="stats">
+              <div><small data-zh="預測平均">Mean forecast</small><strong id="forecast"></strong></div>
+              <div><small data-zh="實際違約率">Observed</small><strong id="observed"></strong></div>
+              <div><small data-zh="校準斜率">Slope</small><strong id="slope"></strong></div>
+            </div>
           </div>
           <small data-zh="理想的校準斜率為 1。接近 1 時，局部預測仍可能有偏差。">A calibration slope near the ideal of 1 can still hide local errors.</small>
         </div>
-        <figure class="plot">
+        <figure class="plot needs-js">
           <div class="figure-header"><span class="label" data-zh="實際違約率">Observed default rate</span><span class="unit" data-zh="測試集">Test set</span></div>
           <div class="graph" id="reliability"></div>
           <figcaption class="right" data-zh="平均預測機率 →">Mean predicted risk →</figcaption>
+          <div class="readout-row">
+            <p class="readout" id="cal-readout"></p>
+            <div class="size-key" id="size-key" aria-hidden="true"></div>
+          </div>
         </figure>
       </div>
-      <details>
+      <details class="needs-js">
         <summary data-zh="各機率區間的帳戶數與違約率">Account counts and rates by probability band</summary>
-        <table>
+        <table class="stack-narrow">
           <thead><tr><th scope="col" data-zh="區間">Band</th><th scope="col" data-zh="戶數">N</th><th scope="col" data-zh="預測">Prediction</th><th scope="col" data-zh="實際">Observed</th><th scope="col" data-zh="95% 區間">95% CI</th></tr></thead>
           <tbody id="bins"></tbody>
         </table>
         <small data-zh="每組包含下限，不含上限。最後一組包含 100%。">Each band includes its lower endpoint. Only the last band includes its upper endpoint.</small>
       </details>
-      <details>
+      <details class="needs-js">
         <summary data-zh="固定 50% 門檻下的分組差異">Subgroup differences at a fixed 50% cutoff</summary>
-        <p data-zh="六個月模型在各組的召回率與誤報率，括號內為 Wilson 95% 信賴區間。性別與年齡各自涵蓋整個測試集。這些欄位僅用於事後檢視。觀察到的差異不足以判定原因或公平性。">Six-month recall and false positive rate with 95% Wilson intervals. Sex and age each partition the same test set. These fields were used only for auditing. The observed gaps cannot establish their cause or determine fairness.</p>
-        <table>
+        <p data-zh="六個月歷史模型在各組的召回率與誤報率，括號內為 Wilson 95% 信賴區間。性別與年齡各自涵蓋整個測試集。這些欄位僅用於事後檢視。觀察到的差異不足以判定原因或公平性。">Six-month history recall and false positive rate with 95% Wilson intervals. Sex and age each partition the same test set. These fields were used only for auditing. The observed gaps cannot establish their cause or determine fairness.</p>
+        <table class="stack-narrow">
           <thead><tr><th scope="col" data-zh="分組">Group</th><th scope="col" data-zh="戶數">N</th><th scope="col" data-zh="召回率">Recall</th><th scope="col" data-zh="誤報率">False positive rate</th></tr></thead>
           <tbody id="groups"></tbody>
         </table>
       </details>
     </section>
-    <section id="methods" class="wrap">
-      <div class="kicker" data-zh="04　／　研究方法與限制">04 &nbsp; / &nbsp; Methods and limits</div>
-      <h2 data-zh="這份資料能回答什麼？">What can this cohort tell us?</h2>
-      <div class="methods">
-        <div><h3 data-zh="相同的測試帳戶">A common holdout</h3>
-          <p data-zh="台灣的 30,000 個既有信用卡帳戶涵蓋 2005 年 4 至 9 月，其中 6,636 個在次月違約。按結果分層，24,000 個帳戶用於訓練，6,000 個用於測試，包含 1,327 次違約。">Among 30,000 existing credit card accounts in Taiwan observed from April to September 2005, 6,636 defaulted the next month. Stratified sampling assigned 24,000 accounts to training and 6,000 to testing, including 1,327 defaults.</p>
-          <p data-zh="所有邏輯斯迴歸模型都排除識別碼與人口統計欄位。單月模型納入最近的還款代碼與三個金額欄位。每回溯一個月，就增加一項延遲指標、帳單與付款金額。">All logistic regressions exclude identifiers and demographic fields. The snapshot uses the latest repayment code and three amounts. Each earlier month adds a delay indicator, a statement balance and a payment.</p>
+    <section id="methods" aria-labelledby="methods-title">
+      <div class="wrap">
+        <div class="methods-head">
+          <div>
+            <div class="opener"><span class="no" aria-hidden="true">04</span><span data-zh="研究方法與限制">Methods and limits</span></div>
+            <h2 id="methods-title" data-zh="這份資料能回答什麼？">What can this cohort tell us?</h2>
+          </div>
+          <div class="seal needs-js" id="seal"></div>
         </div>
-        <div><h3 data-zh="不確定性與適用範圍">Uncertainty and scope</h3>
-          <p id="intervals"></p>
-          <p id="overlap"></p>
-          <p data-zh="這次追蹤研究沿用看過的測試集，結果屬於描述性比較。單一歷史樣本無法驗證未來表現、被拒絕申請者的結果或授信決策的影響。">This follow-up reuses a previously examined holdout. Comparisons are descriptive. A single historical cohort cannot verify future performance, outcomes for rejected applicants or the effects of lending decisions.</p>
+        <div class="methods">
+          <div><h3 data-zh="相同的測試帳戶">A common holdout</h3>
+            <p data-zh="台灣的 30,000 個既有信用卡帳戶涵蓋 2005 年 4 至 9 月，其中 6,636 個在次月違約。按結果分層，24,000 個帳戶用於訓練，6,000 個用於測試，包含 1,327 次違約。">Among 30,000 existing credit card accounts in Taiwan observed from April to September 2005, 6,636 defaulted the next month. Stratified sampling assigned 24,000 accounts to training and 6,000 to testing, including 1,327 defaults.</p>
+            <p data-zh="所有邏輯斯迴歸模型都排除識別碼與人口統計欄位。單月快照納入最近的還款代碼與三個金額欄位。每回溯一個月，就增加一項延遲指標、帳單與付款金額。">All logistic regressions exclude identifiers and demographic fields. The one-month snapshot uses the latest repayment code and three amounts. Each earlier month adds a delay indicator, a statement balance and a payment.</p>
+          </div>
+          <div><h3 data-zh="不確定性與適用範圍">Uncertainty and scope</h3>
+            <p id="intervals" class="needs-js"></p>
+            <p id="overlap" class="needs-js"></p>
+            <p data-zh="這次追蹤研究沿用看過的測試集，結果屬於描述性比較。單一歷史樣本無法驗證未來表現、被拒絕申請者的結果或授信決策的影響。">This follow-up reuses a previously examined holdout. Comparisons are descriptive. A single historical cohort cannot verify future performance, outcomes for rejected applicants or the effects of lending decisions.</p>
+          </div>
         </div>
       </div>
     </section>
   </main>
-  <footer class="wrap">
-    <div><b data-zh="資料來源與授權">Data and license</b>
-      <p>I. Yeh (2009). <a href="https://doi.org/10.24432/C55S3H">Default of Credit Card Clients</a>. UCI · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
-      <p data-zh="本研究轉換原始試算表並計算彙總統計。報告僅含彙總資料。">Workbook converted for this analysis. This report includes aggregate statistics only.</p>
+  <footer>
+    <div class="wrap foot">
+      <div><b data-zh="資料來源與授權">Data and license</b>
+        <p>I. Yeh (2009). <a href="https://doi.org/10.24432/C55S3H">Default of Credit Card Clients</a>. UCI · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+        <p data-zh="本研究轉換原始試算表並計算彙總統計。報告僅含彙總資料。">Workbook converted for this analysis. This report includes aggregate statistics only.</p>
+      </div>
+      <a class="top-link" href="#top" data-zh="回頁首 ↑">Back to top ↑</a>
     </div>
-    <a href="#top" data-zh="回頁首 ↑">Back to top ↑</a>
   </footer>
   <script type="application/json" id="data">@data@</script>
   <script>@script@</script>
